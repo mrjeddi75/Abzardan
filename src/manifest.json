@@ -1,0 +1,36 @@
+{
+  "js": [
+    "00-core.js",
+    "01-utils.js",
+    "02-jalali.js",
+    "03-hash.js",
+    "04-catalog.js",
+    "05-form-factory.js",
+    "06-kernels.js",
+    "10-tools-calc.js",
+    "11-tools-convert.js",
+    "12-tools-dev.js",
+    "13-tools-css.js",
+    "14-tools-util.js",
+    "15-tools-network.js",
+    "16-tools-weather.js",
+    "17-tools-time.js",
+    "18-tools-security.js",
+    "19-extras-util.js",
+    "20-extras-calc.js",
+    "21-extras-img.js",
+    "22-extras-fun.js",
+    "23-extras-acc.js",
+    "24-extras-cmd.js",
+    "40-registry-cleanup.js",
+    "41-search.js",
+    "42-pages.js",
+    "43-router.js",
+    "44-shell.js",
+    "45-boot.js"
+  ],
+  "css": {
+    "fonts": "fonts.css",
+    "app": "app.css"
+  }
+}
