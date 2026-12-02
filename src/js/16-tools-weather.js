@@ -8,7 +8,7 @@ T('weather','هواشناسی','Weather','آب‌وهوای لحظه‌ای و �
     <div class="field full"><label for="wIn">نام شهر</label><div class="iwrap"><input id="wIn" placeholder="مثلاً رشت، کیش، استانبول…" autocomplete="off"><div class="sresults" data-wres style="top:100%"></div></div></div>
     <div class="chips" style="justify-content:flex-start;margin-top:12px" data-quick>${QUICK.map((q,i)=>`<button class="chip" data-q="${i}">${q[0]}</button>`).join('')}</div>
     <div data-out style="margin-top:16px"></div>
-    <p style="margin:12px 2px 0;color:var(--muted);font-size:12.5px">نام شهر یا مختصات آن برای دریافت آب‌وهوا به open-meteo.com فرستاده می‌شود.</p>
+    <p style="margin:12px 2px 0;color:var(--muted);font-size:12.5px">نام شهر یا مختصات آن برای دریافت آب‌وهوا به <span class="host">open-meteo.com</span> فرستاده می‌شود.</p>
   </div></div>`;
   const inp=$('#wIn',root),resBox=$('[data-wres]',root),out=$('[data-out]',root);
   let deb,items=[];

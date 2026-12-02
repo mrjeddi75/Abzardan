@@ -60,6 +60,11 @@ for (const host of ['ipwho.is', 'dns.google', 'open-meteo.com']) {
   ok(`ابزار مربوط به ${host} توضیح حریم خصوصی دارد`, html.includes(host));
 }
 
+console.log('آدرس سرویس‌ها');
+for (const url of ['https://ipwho.is/', 'https://dns.google/resolve', 'https://api.open-meteo.com/v1/forecast', 'https://geocoding-api.open-meteo.com/v1/search']) {
+  ok(`فراخوانی ${url} سالم است`, html.includes(url));
+}
+
 if (failures) {
   console.error(`\n${failures} بررسی ناموفق بود.`);
   process.exit(1);

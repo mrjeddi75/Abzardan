@@ -12,7 +12,7 @@ T('ip-lookup','اطلاعات شبکه IP','IP Lookup','استعلام جزئی�
     <div class="field full"><label for="iplIn">نشانی IP (خالی = IP خودتان)</label><div class="iwrap"><input id="iplIn" placeholder="8.8.8.8" style="direction:ltr;font-family:var(--mono)"></div></div>
     <div class="pactions"><button class="btn pri" data-run>${ic('search')} استعلام</button></div>
     <div data-out style="margin-top:14px"></div>
-    <p style="margin:12px 2px 0;color:var(--muted);font-size:12.5px">استعلام مستقیم از سرویس ipwho.is انجام می‌شود؛ نشانی IP شما برای آن سرویس دیده می‌شود.</p>
+    <p style="margin:12px 2px 0;color:var(--muted);font-size:12.5px">استعلام مستقیم از سرویس <span class="host">ipwho.is</span> انجام می‌شود؛ نشانی IP شما برای آن سرویس دیده می‌شود.</p>
   </div></div>`;
   const out=$('[data-out]',root);
   async function run(){
@@ -43,7 +43,7 @@ T('dns-lookup','DNS Lookup','DNS Lookup','استعلام رکوردهای DNS ه
     </div>
     <div class="pactions"><button class="btn pri" data-run>${ic('search')} استعلام</button></div>
     <div data-out style="margin-top:14px"></div>
-    <p style="margin:12px 2px 0;color:var(--muted);font-size:12.5px">پرس‌وجو از طریق dns.google انجام می‌شود و نام دامنه‌ای که می‌پرسید برای آن سرویس ثبت می‌شود.</p>
+    <p style="margin:12px 2px 0;color:var(--muted);font-size:12.5px">پرس‌وجو از طریق <span class="host">dns.google</span> انجام می‌شود و نام دامنه‌ای که می‌پرسید برای آن سرویس ثبت می‌شود.</p>
   </div></div>`;
   const out=$('[data-out]',root);
   const TN={1:'A',28:'AAAA',5:'CNAME',15:'MX',16:'TXT',2:'NS',6:'SOA',257:'CAA'};

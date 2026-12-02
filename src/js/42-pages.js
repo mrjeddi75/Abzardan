@@ -81,7 +81,7 @@ function startClockbar(){
   if(!timeEl)return;
   const upd=()=>{
     const now=new Date(),j=todayJ();
-    timeEl.innerHTML=`${pad2(now.getHours())}:${pad2(now.getMinutes())}<small>:${pad2(now.getSeconds())}</small>`;
+    timeEl.innerHTML=`${faD(pad2(now.getHours()))}:${faD(pad2(now.getMinutes()))}<small>:${faD(pad2(now.getSeconds()))}</small>`;
     if(jd)jd.textContent=`${WDAYS[now.getDay()]}، ${faD(j.jd)} ${JMONTHS[j.jm-1]} ${faD(j.jy)}`;
     if(gd)gd.textContent=faD(`${now.getFullYear()}/${pad2(now.getMonth()+1)}/${pad2(now.getDate())}`);
   };

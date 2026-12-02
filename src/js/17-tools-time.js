@@ -66,7 +66,7 @@ T('online-clock','ساعت آنلاین','Online Clock','ساعت زنده با 
   function tick(){
     const now=new Date();
     const h=now.getHours(),m=now.getMinutes(),s=now.getSeconds();
-    $('[data-time]',root).innerHTML=`${pad2(h)}:${pad2(m)}<small>:${pad2(s)}</small>`;
+    $('[data-time]',root).innerHTML=`${faD(pad2(h))}:${faD(pad2(m))}<small>:${faD(pad2(s))}</small>`;
     $('[data-h]',face).setAttribute('transform',`rotate(${(h%12)*30+m*.5} 50 50)`);
     $('[data-m]',face).setAttribute('transform',`rotate(${m*6+s*.1} 50 50)`);
     $('[data-s]',face).setAttribute('transform',`rotate(${s*6} 50 50)`);
