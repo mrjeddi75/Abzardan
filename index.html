@@ -490,7 +490,6 @@ footer{border-top:1px solid var(--line);margin-top:40px;background:var(--card)}
 
 <div id="toasts" aria-live="polite"></div>
 
-<script src="assets/js/qrcode.js"></script>
 <script>
 'use strict';
 /* ==================== پایه ==================== */
@@ -2172,11 +2171,27 @@ T('qr-code-generator','تولید و اسکن QR Code','QR Code Generator & Scan
     </div>
   </div></div>`;
   const inp=$('#qrIn',root),wrap=$('[data-qr]',root),dl=$('[data-dl]',root);
-  function run(){
+  // کتابخانه QR فقط وقتی این ابزار باز شود بارگذاری می‌شود (۵۶ کیلوبایت کمتر در بار اول)
+  let qrLoading=null;
+  function ensureQr(){
+    if(typeof qrcode==='function')return Promise.resolve(true);
+    if(!qrLoading){
+      qrLoading=new Promise(resolve=>{
+        const script=document.createElement('script');
+        script.src='assets/js/qrcode.js';script.async=true;
+        script.onload=()=>resolve(true);
+        script.onerror=()=>{qrLoading=null;resolve(false)};
+        document.head.appendChild(script);
+      });
+    }
+    return qrLoading;
+  }
+  async function run(){
     const s=inp.value.trim();
     if(!s){wrap.innerHTML='<p style="color:var(--muted);font-size:13px">متنی وارد کنید.</p>';dl.hidden=true;return}
-    if(typeof qrcode!=='function'){
-      wrap.innerHTML='<p style="color:var(--err);font-size:13px">کتابخانه QR بارگذاری نشده است؛ اتصال اینترنت را بررسی و صفحه را دوباره باز کنید.</p>';
+    wrap.innerHTML='<p style="color:var(--muted);font-size:13px">در حال ساخت QR…</p>';
+    if(!await ensureQr()){
+      wrap.innerHTML='<p style="color:var(--err);font-size:13px">کتابخانه QR بارگذاری نشد؛ اتصال اینترنت را بررسی و دوباره تلاش کنید.</p>';
       dl.hidden=true;return;
     }
     try{
@@ -2377,6 +2392,7 @@ T('ip-lookup','اطلاعات شبکه IP','IP Lookup','استعلام جزئی�
     <div class="field full"><label for="iplIn">نشانی IP (خالی = IP خودتان)</label><div class="iwrap"><input id="iplIn" placeholder="8.8.8.8" style="direction:ltr;font-family:var(--mono)"></div></div>
     <div class="pactions"><button class="btn pri" data-run>${ic('search')} استعلام</button></div>
     <div data-out style="margin-top:14px"></div>
+    <p style="margin:12px 2px 0;color:var(--muted);font-size:12.5px">استعلام مستقیم از سرویس ipwho.is انجام می‌شود؛ نشانی IP شما برای آن سرویس دیده می‌شود.</p>
   </div></div>`;
   const out=$('[data-out]',root);
   async function run(){
@@ -2407,6 +2423,7 @@ T('dns-lookup','DNS Lookup','DNS Lookup','استعلام رکوردهای DNS ه
     </div>
     <div class="pactions"><button class="btn pri" data-run>${ic('search')} استعلام</button></div>
     <div data-out style="margin-top:14px"></div>
+    <p style="margin:12px 2px 0;color:var(--muted);font-size:12.5px">پرس‌وجو از طریق dns.google انجام می‌شود و نام دامنه‌ای که می‌پرسید برای آن سرویس ثبت می‌شود.</p>
   </div></div>`;
   const out=$('[data-out]',root);
   const TN={1:'A',28:'AAAA',5:'CNAME',15:'MX',16:'TXT',2:'NS',6:'SOA',257:'CAA'};
@@ -5482,22 +5499,36 @@ function toolPage(t){
 }
 
 /* ==================== مسیریاب ==================== */
+let firstPaintDone=false;
+function focusViewHeading(){
+  const heading=$('#view h1');
+  if(!heading)return;
+  heading.setAttribute('tabindex','-1');
+  try{heading.focus({preventScroll:true})}catch(e){}
+}
 function render(scroll){
   if(scroll===undefined)scroll=true;
+  let ok=true;
   try{
     const h=location.hash.replace(/^#/,'')||'/';
     const parts=h.split('/').filter(Boolean);
     $$('#hdr [data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav==='/'+parts.slice(0,2).join('/')));
     if(scroll)window.scrollTo(0,0);
-    if(!parts.length){homePage();return}
-    if(parts[0]==='c'&&parts[1]&&CAT(parts[1]).id===parts[1]){categoryPage(CAT(parts[1]));return}
-    if(parts[0]==='t'&&parts[1]&&byId(parts[1])){toolPage(byId(parts[1]));return}
-    if(parts[0]==='f'){favoritesPage();return}
-    if(parts[0]==='p'){staticPage(parts[1]||'about');return}
-    homePage();
+    if(!parts.length)homePage();
+    else if(parts[0]==='c'&&parts[1]&&CAT(parts[1]).id===parts[1])categoryPage(CAT(parts[1]));
+    else if(parts[0]==='t'&&parts[1]&&byId(parts[1]))toolPage(byId(parts[1]));
+    else if(parts[0]==='f')favoritesPage();
+    else if(parts[0]==='p')staticPage(parts[1]||'about');
+    else homePage();
   }catch(err){
+    ok=false;
     $('#view').innerHTML=`<div class="wrap narrow page fade"><h1>خطا در نمایش صفحه</h1><p>مشکلی پیش آمد: ${esc((err&&err.message)||String(err))}</p><a class="btn pri" href="#/">بازگشت به خانه</a></div>`;
     refreshIcons();
+  }
+  // پس از هر جابه‌جایی، فوکوس روی تیتر صفحه می‌رود تا صفحه‌خوان از ابتدا بخواند
+  if(ok){
+    if(firstPaintDone)focusViewHeading();
+    firstPaintDone=true;
   }
 }
 window.addEventListener('hashchange',()=>render(true));
@@ -5595,8 +5626,28 @@ render(false);
 refreshIcons();
 
 if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  let updating=false,swRegistration=null;
+  const banner=document.createElement('div');
+  banner.setAttribute('role','status');
+  banner.style.cssText='position:fixed;inset-inline:12px;bottom:12px;z-index:9999;display:none;align-items:center;gap:10px;justify-content:space-between;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 24px rgba(0,0,0,.18);font-size:13px;font-weight:600;color:var(--text)';
+  banner.innerHTML='<span>نسخه جدید آذردان آماده است.</span><button type="button" style="border:0;border-radius:10px;padding:7px 14px;background:var(--acc);color:#fff;font-family:inherit;font-weight:700;cursor:pointer">به‌روزرسانی</button>';
+  banner.querySelector('button').addEventListener('click',()=>{updating=true;banner.style.display='none';if(swRegistration&&swRegistration.waiting)swRegistration.waiting.postMessage({type:'SKIP_WAITING'});});
+  window.addEventListener('load',async()=>{
+    if(!document.body)return;
+    try{
+      swRegistration=await navigator.serviceWorker.register('service-worker.js');
+      const offer=()=>{if(swRegistration.waiting&&navigator.serviceWorker.controller){document.body.appendChild(banner);banner.style.display='flex';}};
+      offer();
+      swRegistration.addEventListener('updatefound',()=>{
+        const worker=swRegistration.installing;
+        if(!worker)return;
+        worker.addEventListener('statechange',()=>{
+          if(worker.state==='installed'&&navigator.serviceWorker.controller)offer();
+        });
+      });
+      navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updating)location.reload();});
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&swRegistration)swRegistration.update().catch(()=>{});});
+    }catch(e){/* صرف‌نظر: سایت بدون سرویس‌ورکر هم کار می‌کند */}
   });
 }
 </script>

@@ -1,15 +1,17 @@
 /* آذردان — Service Worker
-   نسخه کش با شماره نسخه اپ (APP_VER در index.html) هماهنگ نگه‌داشته می‌شود.
-   هر بار که APP_VER در index.html تغییر کند، این عدد را هم دستی به‌روز کنید
-   تا کاربران نسخه قدیمی از کش حذف و نسخه جدید دانلود شود. */
-const CACHE_VERSION = 'azardan-v7.1.0';
+   استراتژی:
+   - ناوبری (HTML): اول شبکه، بعد کش؛ کاربر همیشه نسخه تازه‌ترین صفحه را می‌گیرد.
+   - فایل‌های خود سایت: stale-while-revalidate؛ سریع از کش، به‌روزرسانی در پس‌زمینه.
+   - درخواست‌های سوم‌شخص (آب‌وهوا، IP، DNS، …): دست‌نخورده می‌مانند.
+   نسخه کش با تغییر فایل‌های اصلی به‌روز می‌شود؛ اگر فراموش شد، به‌روزرسانی
+   پس‌زمینه در اولین بازدید بعدی جبرانش می‌کند. */
+const CACHE_VERSION = 'azardan-v8.1.0';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './assets/fonts/vazirmatn-variable.woff2',
-  './assets/js/qrcode.js',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -20,23 +22,37 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_VERSION)
-      .then((cache) => cache.addAll(CORE_ASSETS))
-      .then(() => self.skipWaiting())
-      .catch(() => {})
+    caches.open(CACHE_VERSION).then(async (cache) => {
+      // اگر یکی از فایل‌ها نبود، نصب کل کش خراب نشود
+      for (const asset of CORE_ASSETS) {
+        try {
+          await cache.add(asset);
+        } catch {
+          /* best effort */
+        }
+      }
+    })
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((names) =>
-      Promise.all(
-        names
-          .filter((name) => name.startsWith('azardan-') && name !== CACHE_VERSION)
-          .map((name) => caches.delete(name))
+    caches
+      .keys()
+      .then((names) =>
+        Promise.all(
+          names
+            .filter((name) => name.startsWith('azardan-') && name !== CACHE_VERSION)
+            .map((name) => caches.delete(name))
+        )
       )
-    ).then(() => self.clients.claim())
+      .then(() => self.clients.claim())
   );
+});
+
+// به‌روزرسانی فقط با تأیید کاربر؛ نه وسط کار نیمه‌کاره
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('fetch', (event) => {
@@ -44,10 +60,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // don't touch third-party API calls (weather/IP/speed-test)
+  if (url.origin !== self.location.origin) return; // third-party APIs untouched
 
-  // Navigation requests (the app shell): network-first so users get updates fast,
-  // falling back to the cached shell when offline.
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
@@ -61,17 +75,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static local assets (fonts/icons/scripts): cache-first, fill cache on miss.
+  // stale-while-revalidate برای دارایی‌های خود سایت
   event.respondWith(
     caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      }).catch(() => cached);
+      const network = fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_VERSION).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => cached);
+      return cached || network;
     })
   );
 });
