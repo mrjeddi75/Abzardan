@@ -60,6 +60,17 @@ for (const host of ['ipwho.is', 'dns.google', 'open-meteo.com']) {
   ok(`ابزار مربوط به ${host} توضیح حریم خصوصی دارد`, html.includes(host));
 }
 
+console.log('آیکن‌ها');
+{
+  const defined = new Set([...html.matchAll(/<symbol id="i-([a-z0-9-]+)"/g)].map((m) => m[1]));
+  const js = manifest.js.map((f) => read(`src/js/${f}`)).join('\n');
+  const referenced = new Set([...js.matchAll(/\bic\('([a-z0-9-]+)'\)/g)].map((m) => m[1]));
+  for (const m of js.matchAll(/\bT\('[^']+',(?:(?:'(?:[^'\\]|\\.)*'),){4}'([a-z0-9-]+)'/g)) referenced.add(m[1]);
+  for (const m of js.matchAll(/mkUnit\('[^']+',(?:(?:'(?:[^'\\]|\\.)*'),){3}'([a-z0-9-]+)'/g)) referenced.add(m[1]);
+  const missing = [...referenced].filter((n) => !defined.has(n));
+  ok('همه آیکن‌های ارجاع‌داده‌شده در sprite تعریف شده‌اند', missing.length === 0, missing.join(', '));
+}
+
 console.log('آدرس سرویس‌ها');
 for (const url of ['https://ipwho.is/', 'https://dns.google/resolve', 'https://api.open-meteo.com/v1/forecast', 'https://geocoding-api.open-meteo.com/v1/search']) {
   ok(`فراخوانی ${url} سالم است`, html.includes(url));
