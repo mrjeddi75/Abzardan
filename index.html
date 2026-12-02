@@ -354,7 +354,7 @@ mark{background:var(--acc-soft);color:var(--acc);border-radius:3px;padding:0 1px
 .clockbar-time small{font-size:.45em;color:var(--muted)}
 .clockbar-dates{display:flex;flex-direction:column;gap:2px;border-inline-start:1px solid var(--line);padding-inline-start:22px}
 .clockbar-dates b{font-size:16.5px;font-weight:700}
-.clockbar-dates span{font-size:13px;color:var(--muted);direction:ltr;text-align:end;font-family:var(--mono)}
+.clockbar-dates span{font-size:13.5px;color:var(--muted);direction:ltr;text-align:end;font-family:Vazirmatn,Tahoma,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.25px;font-weight:500}
 @media(max-width:560px){.clockbar{flex-direction:column;gap:10px;text-align:center;padding:18px 16px}.clockbar-dates{border-inline-start:none;padding-inline-start:0;border-top:1px solid var(--line);padding-top:12px;width:100%;align-items:center}.clockbar-dates span{text-align:center}}
 .calc{max-width:360px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
 .calc-screen{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin-bottom:14px;direction:ltr}
@@ -3101,7 +3101,7 @@ T('realestate-commission','محاسبه کمیسیون املاک','Real Estate 
   fields:[
     {k:'mode',label:'نوع معامله',opts:[['sale','خرید و فروش'],['rent','رهن و اجاره']],full:true},
     {k:'price',label:'مبلغ معامله (قیمت ملک یا رهن)',v:'',num:true,unit:'تومان'},
-    {k:'rentMonthly',label:'اجاره ماهانه (فقط حالت رهن/اجاره)',v:'',num:true,ph:'اختیاری',unit:'تومان'},
+    {k:'rentMonthly',label:'اجاره ماهانه (فقط حالت رهن/اجاره)',v:'',num:true,ph:'اختیاری',unit:'تومان',hint:'اگر معامله رهن کامل است، اجارهٔ معادل رهن را وارد کنید تا کمیسیون درست حساب شود'},
     {k:'rateSale',label:'نرخ کمیسیون فروش (هر طرف)',v:'0.5',num:true,unit:'٪'},
     {k:'rateRent',label:'نرخ کمیسیون اجاره (از یک ماه اجاره، هر طرف)',v:'25',num:true,unit:'٪'}
   ],
@@ -5418,7 +5418,7 @@ function startClockbar(){
     const now=new Date(),j=todayJ();
     timeEl.innerHTML=`${faD(pad2(now.getHours()))}:${faD(pad2(now.getMinutes()))}<small>:${faD(pad2(now.getSeconds()))}</small>`;
     if(jd)jd.textContent=`${WDAYS[now.getDay()]}، ${faD(j.jd)} ${JMONTHS[j.jm-1]} ${faD(j.jy)}`;
-    if(gd)gd.textContent=faD(`${now.getFullYear()}/${pad2(now.getMonth()+1)}/${pad2(now.getDate())}`);
+    if(gd)gd.textContent=`${now.getFullYear()}/${pad2(now.getMonth()+1)}/${pad2(now.getDate())}`; // تاریخ میلادی با ارقام لاتین و فونت وزیرمتن
   };
   upd();
   clockTimer=setInterval(upd,1000);

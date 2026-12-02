@@ -310,7 +310,7 @@ mark{background:var(--acc-soft);color:var(--acc);border-radius:3px;padding:0 1px
 .clockbar-time small{font-size:.45em;color:var(--muted)}
 .clockbar-dates{display:flex;flex-direction:column;gap:2px;border-inline-start:1px solid var(--line);padding-inline-start:22px}
 .clockbar-dates b{font-size:16.5px;font-weight:700}
-.clockbar-dates span{font-size:13px;color:var(--muted);direction:ltr;text-align:end;font-family:var(--mono)}
+.clockbar-dates span{font-size:13.5px;color:var(--muted);direction:ltr;text-align:end;font-family:Vazirmatn,Tahoma,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.25px;font-weight:500}
 @media(max-width:560px){.clockbar{flex-direction:column;gap:10px;text-align:center;padding:18px 16px}.clockbar-dates{border-inline-start:none;padding-inline-start:0;border-top:1px solid var(--line);padding-top:12px;width:100%;align-items:center}.clockbar-dates span{text-align:center}}
 .calc{max-width:360px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
 .calc-screen{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin-bottom:14px;direction:ltr}

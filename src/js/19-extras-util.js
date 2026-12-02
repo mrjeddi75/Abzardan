@@ -151,7 +151,7 @@ T('realestate-commission','محاسبه کمیسیون املاک','Real Estate 
   fields:[
     {k:'mode',label:'نوع معامله',opts:[['sale','خرید و فروش'],['rent','رهن و اجاره']],full:true},
     {k:'price',label:'مبلغ معامله (قیمت ملک یا رهن)',v:'',num:true,unit:'تومان'},
-    {k:'rentMonthly',label:'اجاره ماهانه (فقط حالت رهن/اجاره)',v:'',num:true,ph:'اختیاری',unit:'تومان'},
+    {k:'rentMonthly',label:'اجاره ماهانه (فقط حالت رهن/اجاره)',v:'',num:true,ph:'اختیاری',unit:'تومان',hint:'اگر معامله رهن کامل است، اجارهٔ معادل رهن را وارد کنید تا کمیسیون درست حساب شود'},
     {k:'rateSale',label:'نرخ کمیسیون فروش (هر طرف)',v:'0.5',num:true,unit:'٪'},
     {k:'rateRent',label:'نرخ کمیسیون اجاره (از یک ماه اجاره، هر طرف)',v:'25',num:true,unit:'٪'}
   ],
