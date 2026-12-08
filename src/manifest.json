@@ -7,6 +7,7 @@
     "04-catalog.js",
     "05-form-factory.js",
     "06-kernels.js",
+    "07-lazy.js",
     "10-tools-calc.js",
     "11-tools-convert.js",
     "12-tools-dev.js",
@@ -18,7 +19,8 @@
     "18-tools-security.js",
     "19-extras-util.js",
     "20-extras-calc.js",
-    "21-extras-img.js",
+    "21-tools-image.js",
+    "21-fun-data.js",
     "22-extras-fun.js",
     "23-extras-acc.js",
     "24-extras-cmd.js",
@@ -32,5 +34,9 @@
   "css": {
     "fonts": "fonts.css",
     "app": "app.css"
+  },
+  "chunks": {
+    "image": "image.js",
+    "invoice": "invoice.js"
   }
 }

@@ -3,62 +3,96 @@
 ============================================================ */
 T('dang-calculator','تقسیم هزینه گروهی (دنگ)','Split Expenses','هر نفر چقدر خرج کرده؟ سهم هر نفر و اینکه چه کسی به چه کسی چقدر بدهکار است','util','users',['دنگ','تقسیم هزینه','خرج','سهم','بدهکار','بستانکار','سفر','dang','split'],function(root,t){
   root.innerHTML=`<div class="fade"><div class="panel">
-    <div class="fgrid"><div class="field full"><label for="dgNames">نام افراد (هر نفر در یک خط یا با ویرگول جدا)</label>
-      <div class="iwrap"><textarea id="dgNames" rows="3" placeholder="علی، رضا، مریم"></textarea></div></div></div>
-    <div data-rows></div>
-    <div class="pactions"><button type="button" class="btn ghost sm" data-reset>${ic('rotate-ccw')} بازنشانی</button></div>
-    <div class="res idle" data-res hidden></div></div></div>`;
-  const ta=$('#dgNames',root),rowsBox=$('[data-rows]',root),res=$('[data-res]',root);
-  const paid={},share={};
-  const names=()=>{
-    const seen={};
-    return ta.value.split(/[\n,،;]+/).map(s=>s.trim()).filter(Boolean).map(n=>{seen[n]=(seen[n]||0)+1;return seen[n]>1?`${n} (${faD(seen[n])})`:n});
-  };
-  function buildRows(){
-    const ns=names();
-    rowsBox.innerHTML=ns.map((n,i)=>`<div class="dg-row"><div class="dg-name">${esc(n)}</div>
-      <div class="dg-in"><div class="field"><label>چقدر خرج کرد؟</label><div class="iwrap"><input data-paid="${i}" inputmode="decimal" autocomplete="off" placeholder="۰" value="${esc(paid[n]??'')}"><span class="funit">تومان</span></div></div>
-      <div class="field"><label>سهم</label><div class="iwrap"><input data-share="${i}" inputmode="decimal" autocomplete="off" value="${esc(share[n]??'1')}"></div></div></div></div>`).join('');
-    $$('[data-paid]',rowsBox).forEach(el=>el.addEventListener('input',()=>{paid[ns[el.dataset.paid]]=el.value;calc()}));
-    $$('[data-share]',rowsBox).forEach(el=>el.addEventListener('input',()=>{share[ns[el.dataset.share]]=el.value;calc()}));
-    calc();
+    <div data-people></div>
+    <div class="pactions">
+      <button type="button" class="btn ghost sm" data-add>${ic('plus')} افزودن نفر</button>
+      <button type="button" class="btn ghost sm" data-reset>${ic('rotate-ccw')} بازنشانی</button>
+    </div>
+    <div class="res idle" data-res hidden></div>
+  </div></div>`;
+  const box=$('[data-people]',root),res=$('[data-res]',root);
+  let people=[{name:'',paid:'',share:'1'},{name:'',paid:'',share:'1'}];
+
+  function build(){
+    box.innerHTML=people.map((p,i)=>`<div class="dg-row2" data-p="${i}">
+      <div class="fld name"><label for="dgN${i}">نام نفر ${faD(i+1)}</label><input id="dgN${i}" data-f="name" data-i="${i}" value="${esc(p.name)}" placeholder="مثلاً علی" autocomplete="off"></div>
+      <div class="fld paid"><label for="dgP${i}">پرداخت کرده</label><div class="in"><input id="dgP${i}" data-f="paid" data-i="${i}" inputmode="decimal" value="${esc(p.paid)}" placeholder="۰"><span>تومان</span></div></div>
+      <div class="fld share"><label for="dgS${i}">وزن سهم</label><input id="dgS${i}" data-f="share" data-i="${i}" inputmode="decimal" value="${esc(p.share)}" placeholder="۱"></div>
+      <button type="button" class="btn ghost sm dg-rm2" data-rm="${i}" aria-label="حذف نفر ${faD(i+1)}">${ic('trash-2')}</button>
+    </div>`).join('');
+    $$('[data-f]',box).forEach(el=>el.addEventListener('input',()=>{people[+el.dataset.i][el.dataset.f]=el.value;calc()}));
+    $$('[data-rm]',box).forEach(b=>b.addEventListener('click',()=>{
+      people.splice(+b.dataset.rm,1);
+      if(people.length<1)people.push({name:'',paid:'',share:'1'});
+      build();calc();
+    }));
+    refreshIcons();
   }
+
   function calc(){
-    const ns=names();
-    if(ns.length<2){res.hidden=false;res.className='res idle';res.innerHTML=`<div class="res-body" style="color:var(--muted);font-size:13.5px;font-weight:500">حداقل نام دو نفر را وارد کنید.</div>`;return}
-    const P=ns.map(n=>pnum(paid[n])||0),S=ns.map(n=>{const v=pnum(share[n]);return v===null?1:v});
-    if(S.some(s=>s<0)){res.hidden=false;res.className='res err';res.innerHTML=`<div class="res-body">سهم نمی‌تواند منفی باشد.</div>`;return}
-    const sumS=S.reduce((a,b)=>a+b,0),total=P.reduce((a,b)=>a+b,0);
-    if(sumS<=0){res.hidden=false;res.className='res err';res.innerHTML=`<div class="res-body">مجموع سهم‌ها باید بیشتر از صفر باشد.</div>`;return}
-    if(total<=0){res.hidden=false;res.className='res idle';res.innerHTML=`<div class="res-body" style="color:var(--muted);font-size:13.5px;font-weight:500">مبلغ خرج هر نفر را وارد کنید.</div>`;return}
-    const fair=S.map(s=>total*s/sumS),bal=P.map((p,i)=>p-fair[i]);
+    const valid=people.map(p=>({name:(p.name||'').trim(),
+      paid:pnum(p.paid)||0,
+      share:pnum(p.share)===null?1:pnum(p.share)}))
+      .filter((p,i)=>p.name||p.paid>0||people[i].share!=='1');
+    const total=valid.reduce((a,p)=>a+p.paid,0);
+    if(valid.length<2){
+      res.hidden=false;res.className='res idle';
+      res.innerHTML=`<div class="res-body" style="color:var(--muted);font-size:13.5px;font-weight:500">حداقل نام دو نفر را وارد کنید.</div>`;
+      return;
+    }
+    if(valid.some(p=>!p.name)){
+      res.hidden=false;res.className='res idle';
+      res.innerHTML=`<div class="res-body" style="color:var(--muted);font-size:13.5px;font-weight:500">برای همه نفرات نام بنویسید.</div>`;
+      return;
+    }
+    if(valid.some(p=>p.share<0)){
+      res.hidden=false;res.className='res err';res.innerHTML=`<div class="res-body">وزن سهم نمی‌تواند منفی باشد.</div>`;return;
+    }
+    const sumW=valid.reduce((a,p)=>a+p.share,0);
+    if(sumW<=0){res.hidden=false;res.className='res err';res.innerHTML=`<div class="res-body">مجموع وزن سهم‌ها باید بیشتر از صفر باشد.</div>`;return}
+    if(total<=0){
+      res.hidden=false;res.className='res idle';
+      res.innerHTML=`<div class="res-body" style="color:var(--muted);font-size:13.5px;font-weight:500">مبلغ پرداختی هر نفر را وارد کنید.</div>`;
+      return;
+    }
+    const fair=valid.map(p=>total*p.share/sumW);
+    const bal=valid.map((p,i)=>p.paid-fair[i]);
     const cred=[],debt=[];
     bal.forEach((b,i)=>{if(b>0.5)cred.push({i,a:b});else if(b<-0.5)debt.push({i,a:-b})});
     cred.sort((x,y)=>y.a-x.a);debt.sort((x,y)=>y.a-x.a);
     const tx=[];let ci=0,di=0;
     while(ci<cred.length&&di<debt.length){
       const m=Math.min(cred[ci].a,debt[di].a);
-      if(Math.round(m)>0)tx.push([debt[di].i,cred[ci].i,m]);
+      if(Math.round(m)>=1)tx.push([debt[di].i,cred[ci].i,m]);
       cred[ci].a-=m;debt[di].a-=m;
       if(cred[ci].a<0.5)ci++;if(debt[di].a<0.5)di++;
     }
-    const perHead=total/sumS;
-    const lines=[`مجموع هزینه: ${fmt(total,0)} تومان`,...tx.map(([d,c,a])=>`${ns[d]} ← ${ns[c]}: ${fmt(a,0)} تومان`)];
-    const copy=lines.join('\n');
+    const perUnit=(()=>{
+      const u=total/sumW;
+      return valid.every(p=>p.share===1)?`سهم هر نفر: ${fmt(u,0)} تومان`:`هر واحد وزن سهم: ${fmt(u,0)} تومان`;
+    })();
+    const lines=[`جمع هزینه: ${total} تومان`,...tx.map(([d,c,a])=>`${valid[d].name} ← ${valid[c].name}: ${Math.round(a)} تومان`)];
     res.hidden=false;res.className='res ok';
     res.innerHTML=`<div class="res-head"><span>نتیجه</span><div class="res-actions"><button type="button" class="btn sm ghost" data-copy>${ic('copy')} کپی</button></div></div>
       <div class="res-body">جمع کل: ${fmt(total,0)} <span style="font-size:13px;color:var(--muted);font-weight:500">تومان</span></div>
-      <div class="sub">${sumS===ns.length&&S.every(s=>s===1)?`سهم هر نفر: ${fmt(perHead,0)} تومان`:`هر واحد سهم: ${fmt(perHead,0)} تومان`}</div>
-      <table class="tbl"><thead><tr><th>نام</th><th>پرداخت‌شده</th><th>سهم او</th><th>تراز</th></tr></thead><tbody>${ns.map((n,i)=>`<tr><td>${esc(n)}</td><td>${fmt(P[i],0)}</td><td>${fmt(fair[i],0)}</td><td style="color:${bal[i]>=0.5?'var(--acc)':bal[i]<=-0.5?'var(--err)':'inherit'}">${bal[i]>=0.5?'طلبکار '+fmt(bal[i],0):bal[i]<=-0.5?'بدهکار '+fmt(-bal[i],0):'تسویه'}</td></tr>`).join('')}</tbody></table>
+      <div class="sub">${perUnit} · سرانه: ${fmt(total/valid.length,0)} تومان</div>
+      <table class="tbl"><thead><tr><th>نام</th><th>پرداخت‌شده</th><th>سهم او</th><th>تراز</th></tr></thead><tbody>${valid.map((p,i)=>`<tr><td>${esc(p.name)}</td><td>${fmt(p.paid,0)}</td><td>${fmt(fair[i],0)}</td><td style="color:${bal[i]>=0.5?'var(--acc)':bal[i]<=-0.5?'var(--err)':'inherit'}">${bal[i]>=0.5?'طلبکار '+fmt(bal[i],0):bal[i]<=-0.5?'بدهکار '+fmt(-bal[i],0):'تسویه'}</td></tr>`).join('')}</tbody></table>
       <div class="sub" style="margin-top:12px;font-weight:700">${tx.length?'برای تسویه:':'همه تسویه‌اند؛ پرداختی لازم نیست.'}</div>
-      ${tx.length?`<ul class="dg-tx">${tx.map(([d,c,a])=>`<li><b>${esc(ns[d])}</b> باید <b>${fmt(a,0)}</b> تومان به <b>${esc(ns[c])}</b> بدهد</li>`).join('')}</ul>`:''}`;
-    $('[data-copy]',res).addEventListener('click',()=>copyText(copy));
+      ${tx.length?`<ul class="dg-tx">${tx.map(([d,c,a])=>`<li><b>${esc(valid[d].name)}</b> باید <b>${fmt(a,0)}</b> تومان به <b>${esc(valid[c].name)}</b> بدهد</li>`).join('')}</ul>`:''}`;
+    $('[data-copy]',res).addEventListener('click',()=>copyText(lines.join('\n')));
     refreshIcons();
   }
-  ta.addEventListener('input',buildRows);
-  $('[data-reset]',root).addEventListener('click',()=>{ta.value='';Object.keys(paid).forEach(k=>delete paid[k]);Object.keys(share).forEach(k=>delete share[k]);buildRows();res.hidden=true});
-  buildRows();res.hidden=true;
-},{g:'نام افراد را بنویسید؛ برای هر نفر یک ردیف ساخته می‌شود. مقدار خرج هر نفر را وارد کنید تا سهم مساوی و طلب/بدهی هر کس و کمترین تعداد پرداخت برای تسویه نمایش داده شود. اگر سهم افراد برابر نیست (مثلاً یک زوج)، عدد «سهم» را تغییر دهید؛ پیش‌فرض ۱ است.',x:'علی ۹۰۰ هزار، رضا ۳۰۰ هزار و مریم صفر خرج کرده‌اند ← سهم هر نفر ۴۰۰ هزار؛ مریم ۴۰۰ هزار و رضا ۱۰۰ هزار به علی می‌دهند'});
+
+  $('[data-add]',root).addEventListener('click',()=>{
+    people.push({name:'',paid:'',share:'1'});build();calc();
+    const inputs=$$('[data-f="name"]',box);if(inputs.length)inputs[inputs.length-1].focus();
+  });
+  $('[data-reset]',root).addEventListener('click',()=>{
+    people=[{name:'',paid:'',share:'1'},{name:'',paid:'',share:'1'}];build();res.hidden=true;
+  });
+  build();res.hidden=true;
+},{g:'برای هر نفر یک ردیف بسازید و مبلغی که پرداخت کرده را بنویسید؛ سهم مساوی بین همه تقسیم می‌شود و در پایین می‌بینید چه کسی به چه کسی چقدر بدهکار است. اگر سهم کسی برابر نیست (مثلاً یک زوج)، وزن سهمش را عوض کنید؛ پیش‌فرض ۱ است و وزن ۲ یعنی دو برابر سهم.',x:'علی ۹۰۰ هزار و رضا ۳۰۰ هزار خرج می‌کند و مریم صفر ← هر نفر ۴۰۰ هزار؛ مریم ۴۰۰ و رضا ۱۰۰ هزار به علی می‌دهد'});
+
 
 T('fuel-consumption','محاسبه مصرف و هزینه بنزین','Fuel Consumption','از لیتر و کیلومتر، مصرف خودرو (لیتر در ۱۰۰km) و هزینه هر کیلومتر را حساب کنید','util','fuel',['بنزین','سوخت','مصرف سوخت','fuel','مصرف خودرو','لیتر در صد کیلومتر','هزینه بنزین'],formTool({live:true,
   fields:[

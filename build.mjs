@@ -4,7 +4,7 @@
    - همه‌چیز داخل همان یک فایل می‌ماند؛ خروجی از نظر بایت همان ساختار قبلی است
    اجرا: node build.mjs        (index.html را می‌نویسد)
          node build.mjs --check (فقط بررسی می‌کند فایل ریشه با src هم‌خوان است) */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -54,8 +54,20 @@ if (check) {
 }
 
 writeFileSync(join(root, 'index.html'), output);
+
 const kb = (s) => (Buffer.byteLength(s, 'utf8') / 1024).toFixed(1);
+
+// چانک‌های تنبل: هر فایل جدا منتشر می‌شود و فقط هنگام باز شدن ابزار دانلود می‌شود
+const chunkSizes = [];
+for (const [name, file] of Object.entries(manifest.chunks || {})) {
+  const code = read(`src/chunks/${file}`);
+  mkdirSync(join(root, 'assets/js'), { recursive: true });
+  writeFileSync(join(root, `assets/js/chunk-${name}.js`), code);
+  chunkSizes.push(`${name}: ${kb(code)}KB`);
+}
 console.log(
   `index.html نوشته شد — ${manifest.js.length} ماژول JS، ${kb(output)} کیلوبایت` +
-    ` (CSS: ${kb(fontsCss + appCss)}KB، JS: ${kb(appJs)}KB)`
+    ` (CSS: ${kb(fontsCss + appCss)}KB، JS: ${kb(appJs)}KB` +
+    (chunkSizes.length ? `، چانک‌ها ${chunkSizes.join(' / ')}` : '') +
+    `)`
 );

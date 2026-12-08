@@ -60,6 +60,25 @@ for (const host of ['ipwho.is', 'dns.google', 'open-meteo.com']) {
   ok(`ابزار مربوط به ${host} توضیح حریم خصوصی دارد`, html.includes(host));
 }
 
+console.log('چانک‌های تنبل');
+{
+  const chunkMap = manifest.chunks || {};
+  const registered = [...html.matchAll(/lazyTool\('([a-z]+)'\)/g)].map((m) => m[1]);
+  ok('هر lazyTool به یک چانک شناخته‌شده اشاره می‌کند', registered.every((c) => chunkMap[c]), registered.join(', '));
+  ok('چانک فاکتور و تصویر ثبت شده‌اند', Boolean(chunkMap.invoice && chunkMap.image));
+  const lazyIds = new Set([...html.matchAll(/T\('([a-z0-9-]+)'[^\n]*?lazyTool\('/g)].map((m) => m[1]));
+  ok('ابزارهای چانکی با mount تنبل ثبت شده‌اند', lazyIds.size >= 6, [...lazyIds].join(', '));
+  for (const [name, file] of Object.entries(chunkMap)) {
+    const code = read(`src/chunks/${file}`);
+    const defined = new Set([...code.matchAll(/__lazyTools\['([a-z0-9-]+)'\]/g)].map((m) => m[1]));
+    const tools = [...html.matchAll(/T\('([a-z0-9-]+)'[^\n]*?lazyTool\('([a-z]+)'\)/g)]
+      .filter((m) => m[2] === name).map((m) => m[1]);
+    const missing = tools.filter((id) => !defined.has(id));
+    ok(`چانک ${name}: هر ابزار بدنه دارد`, tools.length > 0 && missing.length === 0, missing.join(', '));
+    ok(`چانک ${name}: فایل ساخته شده`, read(`assets/js/chunk-${name}.js`).length > 100);
+  }
+}
+
 console.log('آیکن‌ها');
 {
   const defined = new Set([...html.matchAll(/<symbol id="i-([a-z0-9-]+)"/g)].map((m) => m[1]));

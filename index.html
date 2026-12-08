@@ -421,6 +421,116 @@ footer{border-top:1px solid var(--line);margin-top:40px;background:var(--card)}
   #toasts { bottom: calc(22px + env(safe-area-inset-bottom)); }
 }
 
+/* ==================== فاکتور (نسخهٔ استاندارد) ==================== */
+.inv2-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.inv2-wrap{overflow-x:auto;padding:20px 0 4px}
+.inv2-sheet{background:#fff;color:#16201b;max-width:210mm;margin:0 auto;padding:14mm 12mm;border-radius:10px;
+  box-shadow:0 10px 30px -18px rgba(0,0,0,.35);border:1px solid #e8e8e4;font-size:12.5px;line-height:1.75}
+.inv2-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;border-bottom:2px solid #16201b;padding-bottom:12px}
+.inv2-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.inv2-logo{width:42px;height:42px;border-radius:10px;background:#0c7a5b;color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px;flex-shrink:0}
+.inv2-brand b{display:block;font-size:16px;font-weight:800;line-height:1.4}
+.inv2-brand span{display:block;font-size:11px;color:#6a746e}
+.inv2-title{text-align:end}
+.inv2-title h2{font-size:19px;font-weight:800;margin-bottom:6px;letter-spacing:.2px}
+.inv2-meta{border-collapse:collapse;font-size:11.5px;margin-inline-start:auto}
+.inv2-meta th{color:#6a746e;font-weight:600;padding:1px 0 1px 12px;text-align:start}
+.inv2-meta td{font-weight:700;padding:1px 0;white-space:nowrap}
+.inv2-parties{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.inv2-party{border:1px solid #e3e5e2;border-radius:8px;padding:8px 10px;font-size:11.5px;line-height:1.7;min-width:0}
+.inv2-party h4{font-size:10.5px;color:#6a746e;margin-bottom:3px;font-weight:700;letter-spacing:.3px}
+.inv2-party p{margin:0;overflow-wrap:anywhere}
+.inv2-pname{font-weight:800;font-size:12.5px;margin-bottom:2px!important}
+.inv2-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.inv2-table th{background:#f3f5f2;border:1px solid #d8dcd7;padding:6px 4px;font-weight:700;font-size:11px}
+.inv2-table td{border:1px solid #e3e5e2;padding:5px 4px;text-align:center;vertical-align:top}
+.inv2-table thead{display:table-header-group}
+.inv2-table tr{break-inside:avoid}
+.inv2-table .c-desc{text-align:start;min-width:34%}
+.inv2-table .c-price,.inv2-table .c-sum,.inv2-table .c-disc{white-space:nowrap;font-variant-numeric:tabular-nums}
+.inv2-bottom{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-top:10px;flex-wrap:wrap}
+.inv2-words{flex:1 1 220px;font-size:11.5px;background:#f7f8f6;border:1px dashed #d8dcd7;border-radius:8px;padding:8px 10px;line-height:1.9}
+.inv2-totals{border-collapse:collapse;font-size:12px;margin-inline-start:auto;min-width:230px}
+.inv2-totals th{color:#5b675f;font-weight:600;text-align:start;padding:3px 0}
+.inv2-totals td{text-align:end;font-weight:700;padding:3px 0 3px 12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.inv2-grand th,.inv2-grand td{border-top:2px solid #16201b;padding-top:6px;font-size:13.5px;font-weight:800}
+.inv2-notes{margin-top:10px;font-size:11px;color:#48524c;background:#f7f8f6;border-radius:6px;padding:8px 10px;white-space:pre-wrap}
+.inv2-foot{display:flex;justify-content:space-between;gap:20px;margin-top:26px;font-size:10.5px;color:#6a746e}
+.inv2-sign{flex:1;border-top:1px solid #b9c0ba;padding-top:5px;text-align:center}
+.inv2-credit{text-align:center;font-size:9.5px;color:#a8b0aa;margin-top:14px}
+.inv2-sheet--a5{max-width:148mm;padding:10mm 8mm;font-size:10.8px}
+.inv2-sheet--a5 .inv2-title h2{font-size:16px}
+.inv2-sheet--a5 .inv2-brand b{font-size:13.5px}
+.inv2-sheet--a5 .inv2-logo{width:34px;height:34px;font-size:15px}
+.inv2-sheet--a5 .inv2-table th,.inv2-sheet--a5 .inv2-table td{padding:3px 3px;font-size:10px}
+.inv2-sheet--a5 .inv2-party,.inv2-sheet--a5 .inv2-words{font-size:10px}
+.inv2-sheet--a5 .inv2-foot{margin-top:16px}
+.inv2-row{display:grid;grid-template-columns:minmax(0,2.4fr) .7fr 1fr 1.1fr .9fr auto;gap:6px;align-items:end;border-bottom:1px dashed var(--line);padding-bottom:8px;margin-bottom:8px}
+.inv2-row .fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.inv2-row label{font-size:11px;color:var(--muted);font-weight:600}
+.inv2-row input,.inv2-row select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 8px;font-family:inherit;font-size:13px;color:var(--ink);min-width:0}
+.inv2-rm{color:var(--err);padding:8px;align-self:end}
+@media(max-width:640px){.inv2-row{grid-template-columns:1fr 1fr;gap:6px}.inv2-row .desc{grid-column:1/-1}.inv2-rm{justify-self:end}}
+@media print{
+  body:has([data-invoice]){background:#fff}
+  body:has([data-invoice]) .inv2-wrap{overflow:visible;padding:0}
+  body:has([data-invoice]) .inv2-sheet{max-width:none;width:auto;margin:0;padding:0;border:0;border-radius:0;box-shadow:none}
+  body:has([data-invoice]) .inv2-bar{display:none}
+  .inv2-credit{display:none}
+  .inv2-table{font-size:10.5pt}
+  .inv2-table th{font-size:9.5pt}
+  .inv2-party{font-size:9.5pt}
+  .inv2-totals{font-size:10pt}
+  .inv2-grand th,.inv2-grand td{font-size:11pt}
+  .inv2-words{font-size:9.5pt}
+}
+
+/* ==================== دنگ (ردیف‌های نفرات) ==================== */
+.dg-row2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.3fr) .8fr auto;gap:8px;align-items:end;
+  border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--card)}
+.dg-row2 .fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dg-row2 label{font-size:11.5px;color:var(--muted);font-weight:600}
+.dg-row2 input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:14px;color:var(--ink);width:100%;min-width:0}
+.dg-row2 .in{position:relative;display:flex;align-items:center}
+.dg-row2 .in span{position:absolute;inset-inline-end:10px;font-size:11px;color:var(--muted);pointer-events:none}
+.dg-row2 .in input{padding-inline-end:44px}
+.dg-rm2{color:var(--err);padding:9px;align-self:end}
+@media(max-width:560px){
+  .dg-row2{grid-template-columns:1fr 1fr;gap:6px}
+  .dg-row2 .name{grid-column:1/-1}
+  .dg-rm2{grid-column:2;justify-self:end}
+}
+
+@media print{
+  #drawer,#soverlay,#toasts,#offlineBar{display:none!important}
+  body{margin:0!important;padding:0!important}
+  .inv2-wrap{padding:0!important}
+  .inv2-sheet--a5{font-size:9pt;line-height:1.55;zoom:.86;width:116.3%}
+  .inv2-sheet--a5 .inv2-logo{width:26px;height:26px;font-size:12px}
+  .inv2-sheet--a5 .inv2-title h2{font-size:12pt;margin-bottom:3px}
+  .inv2-sheet--a5 .inv2-head{padding-bottom:6px}
+  .inv2-sheet--a5 .inv2-brand b{font-size:11pt}
+  .inv2-sheet--a5 .inv2-title h2{font-size:13pt}
+  .inv2-sheet--a5 .inv2-parties{gap:6px;margin:7px 0}
+  .inv2-sheet--a5 .inv2-party{padding:5px 7px;font-size:8.4pt;line-height:1.55}
+  .inv2-sheet--a5 .inv2-pname{font-size:9pt}
+  .inv2-sheet--a5 .inv2-table th{font-size:8pt;padding:3px 2px}
+  .inv2-sheet--a5 .inv2-table td{font-size:8.4pt;padding:2px 2px}
+  .inv2-sheet--a5 .inv2-bottom{margin-top:6px;gap:8px}
+  .inv2-sheet--a5 .inv2-words{font-size:8.2pt;padding:5px 7px;line-height:1.7}
+  .inv2-sheet--a5 .inv2-totals{font-size:9pt}
+  .inv2-sheet--a5 .inv2-grand th,.inv2-sheet--a5 .inv2-grand td{font-size:10pt}
+  .inv2-sheet--a5 .inv2-notes{font-size:8pt;padding:5px 7px}
+  .inv2-sheet--a5 .inv2-foot{margin-top:12px;font-size:8pt}
+  .inv2-sheet--a5 .inv2-foot{margin-top:10px}
+  .inv2-sheet--a5 .inv2-parties{gap:6px;margin:8px 0}
+  .inv2-sheet--a5 .inv2-table th,.inv2-sheet--a5 .inv2-table td{padding:2px 3px;font-size:9.6pt}
+  .inv2-sheet--a5 .inv2-bottom{margin-top:6px}
+  .inv2-sheet--a5 .inv2-words{font-size:9pt;padding:6px 8px}
+  .inv2-sheet--a5 .inv2-totals{font-size:9.5pt}
+  .inv2-sheet--a5 .inv2-party,.inv2-sheet--a5 .inv2-notes{font-size:9pt}
+}
+
 </style>
 </head>
 <body>
@@ -512,7 +622,7 @@ const $=(s,el=document)=>el.querySelector(s);
 const $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=n=>`<svg class="icon"><use href="#i-${n}"></use></svg>`;
-const APP_VER='8.1.1';
+const APP_VER='8.2.0';
 const store={
   get(k,d){try{const v=localStorage.getItem('abzarak:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('abzarak:'+k,JSON.stringify(v))}catch(e){}}
@@ -717,6 +827,7 @@ const CATS=[
   {id:'sec',name:'امنیت',icon:'shield',desc:'رمز، رمزنگاری و تولید داده تصادفی'},
   {id:'fun',name:'سرگرمی',icon:'gamepad-2',desc:'بازی، معما، کوییز و تست‌های سرگرم‌کننده'},
   {id:'acc',name:'حسابداری',icon:'file-text',desc:'صدور فاکتور و ابزارهای مالی کسب‌وکار'},
+  {id:'fin',name:'مالی و قوانین',icon:'scale',desc:'سنوات، مالیات، دیه، مهریه، کمیسیون و تبدیل رهن'},
   {id:'cmd',name:'دستورات',icon:'terminal',desc:'مرجع دستورات پرکاربرد ویندوز، لینوکس و سیسکو برای متخصصان IT'}
 ];
 const CAT=id=>CATS.find(c=>c.id===id)||CATS[0];
@@ -927,6 +1038,40 @@ const toolCard=t=>`<a class="tcard ${isFav(t.id)?'isfav':''}" href="#/t/${t.id}"
   <span class="tdesc">${t.desc}</span>
   <span class="tmeta"><span class="tag">${CAT(t.cat).name}</span><span class="use">استفاده ${ic('chevron-left')}</span></span>
   <button class="heart ${isFav(t.id)?'on':''}" data-heart="${t.id}" aria-label="افزودن «${esc(t.title)}» به علاقه‌مندی‌ها">${ic('heart')}</button></a>`;
+
+/* ==================== بارگذاری تنبل ابزارهای سنگین ==================== */
+/* هر ابزار سنگین (فاکتور، ویرایش عکس) بدنه‌اش در یک فایل جدا می‌ماند و
+   فقط وقتی کاربر آن ابزار را باز کند دانلود می‌شود. ثبت ابزار در رجیستری
+   همچنان در بار اول انجام می‌شود تا در جستجو و دسته‌بندی دیده شود. */
+const LAZY_LOADED={}, LAZY_PENDING={};
+const LAZY_CHUNKS={'image':'assets/js/chunk-image.js','invoice':'assets/js/chunk-invoice.js'};
+function lazyTool(chunk){
+  return function(root,t){
+    const run=()=>{
+      const fn=window.__lazyTools&&window.__lazyTools[t.id];
+      if(fn)return fn(root,t);
+      root.innerHTML=`<div class="res err"><div class="res-body">این ابزار بارگذاری نشد؛ صفحه را دوباره باز کنید.</div></div>`;
+    };
+    if(LAZY_LOADED[chunk])return run();
+    if(LAZY_PENDING[chunk])return LAZY_PENDING[chunk].then(run);
+    const url=LAZY_CHUNKS[chunk];
+    if(!url){
+      root.innerHTML=`<div class="res err"><div class="res-body">فایل این ابزار پیدا نشد.</div></div>`;
+      return;
+    }
+    root.innerHTML=`<div class="spin"></div><p style="text-align:center;color:var(--muted);font-size:13px;margin-top:10px">در حال بارگذاری ابزار…</p>`;
+    LAZY_PENDING[chunk]=new Promise((resolve,reject)=>{
+      const s=document.createElement('script');
+      s.src=url;s.async=true;
+      s.onload=()=>{LAZY_LOADED[chunk]=true;resolve()};
+      s.onerror=()=>{delete LAZY_PENDING[chunk];reject(new Error('بارگذاری ابزار ناموفق بود؛ اتصال اینترنت را بررسی و دوباره تلاش کنید.'))};
+      document.head.appendChild(s);
+    }).then(run).catch(err=>{
+      root.innerHTML=`<div class="res err"><div class="res-body">${esc(err.message)}</div></div>`;
+    });
+    return LAZY_PENDING[chunk];
+  };
+}
 
 /* ============================================================
    ابزارها — محاسباتی
@@ -1928,62 +2073,96 @@ T('aspect-ratio-calculator','محاسبه نسبت تصویر','Aspect Ratio','�
 ============================================================ */
 T('dang-calculator','تقسیم هزینه گروهی (دنگ)','Split Expenses','هر نفر چقدر خرج کرده؟ سهم هر نفر و اینکه چه کسی به چه کسی چقدر بدهکار است','util','users',['دنگ','تقسیم هزینه','خرج','سهم','بدهکار','بستانکار','سفر','dang','split'],function(root,t){
   root.innerHTML=`<div class="fade"><div class="panel">
-    <div class="fgrid"><div class="field full"><label for="dgNames">نام افراد (هر نفر در یک خط یا با ویرگول جدا)</label>
-      <div class="iwrap"><textarea id="dgNames" rows="3" placeholder="علی، رضا، مریم"></textarea></div></div></div>
-    <div data-rows></div>
-    <div class="pactions"><button type="button" class="btn ghost sm" data-reset>${ic('rotate-ccw')} بازنشانی</button></div>
-    <div class="res idle" data-res hidden></div></div></div>`;
-  const ta=$('#dgNames',root),rowsBox=$('[data-rows]',root),res=$('[data-res]',root);
-  const paid={},share={};
-  const names=()=>{
-    const seen={};
-    return ta.value.split(/[\n,،;]+/).map(s=>s.trim()).filter(Boolean).map(n=>{seen[n]=(seen[n]||0)+1;return seen[n]>1?`${n} (${faD(seen[n])})`:n});
-  };
-  function buildRows(){
-    const ns=names();
-    rowsBox.innerHTML=ns.map((n,i)=>`<div class="dg-row"><div class="dg-name">${esc(n)}</div>
-      <div class="dg-in"><div class="field"><label>چقدر خرج کرد؟</label><div class="iwrap"><input data-paid="${i}" inputmode="decimal" autocomplete="off" placeholder="۰" value="${esc(paid[n]??'')}"><span class="funit">تومان</span></div></div>
-      <div class="field"><label>سهم</label><div class="iwrap"><input data-share="${i}" inputmode="decimal" autocomplete="off" value="${esc(share[n]??'1')}"></div></div></div></div>`).join('');
-    $$('[data-paid]',rowsBox).forEach(el=>el.addEventListener('input',()=>{paid[ns[el.dataset.paid]]=el.value;calc()}));
-    $$('[data-share]',rowsBox).forEach(el=>el.addEventListener('input',()=>{share[ns[el.dataset.share]]=el.value;calc()}));
-    calc();
+    <div data-people></div>
+    <div class="pactions">
+      <button type="button" class="btn ghost sm" data-add>${ic('plus')} افزودن نفر</button>
+      <button type="button" class="btn ghost sm" data-reset>${ic('rotate-ccw')} بازنشانی</button>
+    </div>
+    <div class="res idle" data-res hidden></div>
+  </div></div>`;
+  const box=$('[data-people]',root),res=$('[data-res]',root);
+  let people=[{name:'',paid:'',share:'1'},{name:'',paid:'',share:'1'}];
+
+  function build(){
+    box.innerHTML=people.map((p,i)=>`<div class="dg-row2" data-p="${i}">
+      <div class="fld name"><label for="dgN${i}">نام نفر ${faD(i+1)}</label><input id="dgN${i}" data-f="name" data-i="${i}" value="${esc(p.name)}" placeholder="مثلاً علی" autocomplete="off"></div>
+      <div class="fld paid"><label for="dgP${i}">پرداخت کرده</label><div class="in"><input id="dgP${i}" data-f="paid" data-i="${i}" inputmode="decimal" value="${esc(p.paid)}" placeholder="۰"><span>تومان</span></div></div>
+      <div class="fld share"><label for="dgS${i}">وزن سهم</label><input id="dgS${i}" data-f="share" data-i="${i}" inputmode="decimal" value="${esc(p.share)}" placeholder="۱"></div>
+      <button type="button" class="btn ghost sm dg-rm2" data-rm="${i}" aria-label="حذف نفر ${faD(i+1)}">${ic('trash-2')}</button>
+    </div>`).join('');
+    $$('[data-f]',box).forEach(el=>el.addEventListener('input',()=>{people[+el.dataset.i][el.dataset.f]=el.value;calc()}));
+    $$('[data-rm]',box).forEach(b=>b.addEventListener('click',()=>{
+      people.splice(+b.dataset.rm,1);
+      if(people.length<1)people.push({name:'',paid:'',share:'1'});
+      build();calc();
+    }));
+    refreshIcons();
   }
+
   function calc(){
-    const ns=names();
-    if(ns.length<2){res.hidden=false;res.className='res idle';res.innerHTML=`<div class="res-body" style="color:var(--muted);font-size:13.5px;font-weight:500">حداقل نام دو نفر را وارد کنید.</div>`;return}
-    const P=ns.map(n=>pnum(paid[n])||0),S=ns.map(n=>{const v=pnum(share[n]);return v===null?1:v});
-    if(S.some(s=>s<0)){res.hidden=false;res.className='res err';res.innerHTML=`<div class="res-body">سهم نمی‌تواند منفی باشد.</div>`;return}
-    const sumS=S.reduce((a,b)=>a+b,0),total=P.reduce((a,b)=>a+b,0);
-    if(sumS<=0){res.hidden=false;res.className='res err';res.innerHTML=`<div class="res-body">مجموع سهم‌ها باید بیشتر از صفر باشد.</div>`;return}
-    if(total<=0){res.hidden=false;res.className='res idle';res.innerHTML=`<div class="res-body" style="color:var(--muted);font-size:13.5px;font-weight:500">مبلغ خرج هر نفر را وارد کنید.</div>`;return}
-    const fair=S.map(s=>total*s/sumS),bal=P.map((p,i)=>p-fair[i]);
+    const valid=people.map(p=>({name:(p.name||'').trim(),
+      paid:pnum(p.paid)||0,
+      share:pnum(p.share)===null?1:pnum(p.share)}))
+      .filter((p,i)=>p.name||p.paid>0||people[i].share!=='1');
+    const total=valid.reduce((a,p)=>a+p.paid,0);
+    if(valid.length<2){
+      res.hidden=false;res.className='res idle';
+      res.innerHTML=`<div class="res-body" style="color:var(--muted);font-size:13.5px;font-weight:500">حداقل نام دو نفر را وارد کنید.</div>`;
+      return;
+    }
+    if(valid.some(p=>!p.name)){
+      res.hidden=false;res.className='res idle';
+      res.innerHTML=`<div class="res-body" style="color:var(--muted);font-size:13.5px;font-weight:500">برای همه نفرات نام بنویسید.</div>`;
+      return;
+    }
+    if(valid.some(p=>p.share<0)){
+      res.hidden=false;res.className='res err';res.innerHTML=`<div class="res-body">وزن سهم نمی‌تواند منفی باشد.</div>`;return;
+    }
+    const sumW=valid.reduce((a,p)=>a+p.share,0);
+    if(sumW<=0){res.hidden=false;res.className='res err';res.innerHTML=`<div class="res-body">مجموع وزن سهم‌ها باید بیشتر از صفر باشد.</div>`;return}
+    if(total<=0){
+      res.hidden=false;res.className='res idle';
+      res.innerHTML=`<div class="res-body" style="color:var(--muted);font-size:13.5px;font-weight:500">مبلغ پرداختی هر نفر را وارد کنید.</div>`;
+      return;
+    }
+    const fair=valid.map(p=>total*p.share/sumW);
+    const bal=valid.map((p,i)=>p.paid-fair[i]);
     const cred=[],debt=[];
     bal.forEach((b,i)=>{if(b>0.5)cred.push({i,a:b});else if(b<-0.5)debt.push({i,a:-b})});
     cred.sort((x,y)=>y.a-x.a);debt.sort((x,y)=>y.a-x.a);
     const tx=[];let ci=0,di=0;
     while(ci<cred.length&&di<debt.length){
       const m=Math.min(cred[ci].a,debt[di].a);
-      if(Math.round(m)>0)tx.push([debt[di].i,cred[ci].i,m]);
+      if(Math.round(m)>=1)tx.push([debt[di].i,cred[ci].i,m]);
       cred[ci].a-=m;debt[di].a-=m;
       if(cred[ci].a<0.5)ci++;if(debt[di].a<0.5)di++;
     }
-    const perHead=total/sumS;
-    const lines=[`مجموع هزینه: ${fmt(total,0)} تومان`,...tx.map(([d,c,a])=>`${ns[d]} ← ${ns[c]}: ${fmt(a,0)} تومان`)];
-    const copy=lines.join('\n');
+    const perUnit=(()=>{
+      const u=total/sumW;
+      return valid.every(p=>p.share===1)?`سهم هر نفر: ${fmt(u,0)} تومان`:`هر واحد وزن سهم: ${fmt(u,0)} تومان`;
+    })();
+    const lines=[`جمع هزینه: ${total} تومان`,...tx.map(([d,c,a])=>`${valid[d].name} ← ${valid[c].name}: ${Math.round(a)} تومان`)];
     res.hidden=false;res.className='res ok';
     res.innerHTML=`<div class="res-head"><span>نتیجه</span><div class="res-actions"><button type="button" class="btn sm ghost" data-copy>${ic('copy')} کپی</button></div></div>
       <div class="res-body">جمع کل: ${fmt(total,0)} <span style="font-size:13px;color:var(--muted);font-weight:500">تومان</span></div>
-      <div class="sub">${sumS===ns.length&&S.every(s=>s===1)?`سهم هر نفر: ${fmt(perHead,0)} تومان`:`هر واحد سهم: ${fmt(perHead,0)} تومان`}</div>
-      <table class="tbl"><thead><tr><th>نام</th><th>پرداخت‌شده</th><th>سهم او</th><th>تراز</th></tr></thead><tbody>${ns.map((n,i)=>`<tr><td>${esc(n)}</td><td>${fmt(P[i],0)}</td><td>${fmt(fair[i],0)}</td><td style="color:${bal[i]>=0.5?'var(--acc)':bal[i]<=-0.5?'var(--err)':'inherit'}">${bal[i]>=0.5?'طلبکار '+fmt(bal[i],0):bal[i]<=-0.5?'بدهکار '+fmt(-bal[i],0):'تسویه'}</td></tr>`).join('')}</tbody></table>
+      <div class="sub">${perUnit} · سرانه: ${fmt(total/valid.length,0)} تومان</div>
+      <table class="tbl"><thead><tr><th>نام</th><th>پرداخت‌شده</th><th>سهم او</th><th>تراز</th></tr></thead><tbody>${valid.map((p,i)=>`<tr><td>${esc(p.name)}</td><td>${fmt(p.paid,0)}</td><td>${fmt(fair[i],0)}</td><td style="color:${bal[i]>=0.5?'var(--acc)':bal[i]<=-0.5?'var(--err)':'inherit'}">${bal[i]>=0.5?'طلبکار '+fmt(bal[i],0):bal[i]<=-0.5?'بدهکار '+fmt(-bal[i],0):'تسویه'}</td></tr>`).join('')}</tbody></table>
       <div class="sub" style="margin-top:12px;font-weight:700">${tx.length?'برای تسویه:':'همه تسویه‌اند؛ پرداختی لازم نیست.'}</div>
-      ${tx.length?`<ul class="dg-tx">${tx.map(([d,c,a])=>`<li><b>${esc(ns[d])}</b> باید <b>${fmt(a,0)}</b> تومان به <b>${esc(ns[c])}</b> بدهد</li>`).join('')}</ul>`:''}`;
-    $('[data-copy]',res).addEventListener('click',()=>copyText(copy));
+      ${tx.length?`<ul class="dg-tx">${tx.map(([d,c,a])=>`<li><b>${esc(valid[d].name)}</b> باید <b>${fmt(a,0)}</b> تومان به <b>${esc(valid[c].name)}</b> بدهد</li>`).join('')}</ul>`:''}`;
+    $('[data-copy]',res).addEventListener('click',()=>copyText(lines.join('\n')));
     refreshIcons();
   }
-  ta.addEventListener('input',buildRows);
-  $('[data-reset]',root).addEventListener('click',()=>{ta.value='';Object.keys(paid).forEach(k=>delete paid[k]);Object.keys(share).forEach(k=>delete share[k]);buildRows();res.hidden=true});
-  buildRows();res.hidden=true;
-},{g:'نام افراد را بنویسید؛ برای هر نفر یک ردیف ساخته می‌شود. مقدار خرج هر نفر را وارد کنید تا سهم مساوی و طلب/بدهی هر کس و کمترین تعداد پرداخت برای تسویه نمایش داده شود. اگر سهم افراد برابر نیست (مثلاً یک زوج)، عدد «سهم» را تغییر دهید؛ پیش‌فرض ۱ است.',x:'علی ۹۰۰ هزار، رضا ۳۰۰ هزار و مریم صفر خرج کرده‌اند ← سهم هر نفر ۴۰۰ هزار؛ مریم ۴۰۰ هزار و رضا ۱۰۰ هزار به علی می‌دهند'});
+
+  $('[data-add]',root).addEventListener('click',()=>{
+    people.push({name:'',paid:'',share:'1'});build();calc();
+    const inputs=$$('[data-f="name"]',box);if(inputs.length)inputs[inputs.length-1].focus();
+  });
+  $('[data-reset]',root).addEventListener('click',()=>{
+    people=[{name:'',paid:'',share:'1'},{name:'',paid:'',share:'1'}];build();res.hidden=true;
+  });
+  build();res.hidden=true;
+},{g:'برای هر نفر یک ردیف بسازید و مبلغی که پرداخت کرده را بنویسید؛ سهم مساوی بین همه تقسیم می‌شود و در پایین می‌بینید چه کسی به چه کسی چقدر بدهکار است. اگر سهم کسی برابر نیست (مثلاً یک زوج)، وزن سهمش را عوض کنید؛ پیش‌فرض ۱ است و وزن ۲ یعنی دو برابر سهم.',x:'علی ۹۰۰ هزار و رضا ۳۰۰ هزار خرج می‌کند و مریم صفر ← هر نفر ۴۰۰ هزار؛ مریم ۴۰۰ و رضا ۱۰۰ هزار به علی می‌دهد'});
+
 
 T('fuel-consumption','محاسبه مصرف و هزینه بنزین','Fuel Consumption','از لیتر و کیلومتر، مصرف خودرو (لیتر در ۱۰۰km) و هزینه هر کیلومتر را حساب کنید','util','fuel',['بنزین','سوخت','مصرف سوخت','fuel','مصرف خودرو','لیتر در صد کیلومتر','هزینه بنزین'],formTool({live:true,
   fields:[
@@ -2951,7 +3130,7 @@ T('random-string','تولید رشته تصادفی','Random String','تولید
 /* ============================================================
    ابزارهای جدید — سنوات، مالیات حقوق، اعتبارسنجی، املاک و سلامت
 ============================================================ */
-T('severance-eidi','محاسبه سنوات و عیدی','Severance & Eid Bonus','محاسبه حق سنوات پایان کار و عیدی سالانه طبق قانون کار ایران','util','gift',['سنوات','عیدی','پایان کار','قانون کار','severance','eidi','پاداش'],formTool({live:true,
+T('severance-eidi','محاسبه سنوات و عیدی','Severance & Eid Bonus','محاسبه حق سنوات پایان کار و عیدی سالانه طبق قانون کار ایران','fin','gift',['سنوات','عیدی','پایان کار','قانون کار','severance','eidi','پاداش'],formTool({live:true,
   fields:[
     {k:'salary',label:'آخرین حقوق ماهانه (مبنا + مزایای مشمول)',v:'',num:true,ph:'مثلاً ۱۵٬۰۰۰٬۰۰۰',unit:'تومان'},
     {k:'years',label:'سابقه کار — سال',v:'1',num:true},
@@ -2980,7 +3159,7 @@ T('severance-eidi','محاسبه سنوات و عیدی','Severance & Eid Bonus'
   }
 }),{g:'حق سنوات طبق ماده ۲۴ قانون کار، به ازای هر سال سابقه یک ماه آخرین حقوق است. عیدی طبق ماده ۳ اصلاحی، بین ۲ تا ۳ ماه آخرین حقوق و مشمول سقف سالانه‌ای است که دولت اعلام می‌کند — این عدد را در فیلد سقف وارد کنید تا محاسبه دقیق‌تر شود. این محاسبه تقریبی است و ارقام نهایی را واحد منابع انسانی مشخص می‌کند.',x:'حقوق ۱۵ میلیونی با ۳ سال سابقه ← سنوات ۴۵ میلیون + عیدی (۲ ماه) ۳۰ میلیون'});
 
-T('salary-tax','محاسبه مالیات حقوق','Salary Income Tax','محاسبه مالیات پلکانی حقوق ماهانه با سقف معافیت قابل‌ویرایش','util','banknote',['مالیات حقوق','مالیات دستمزد','معافیت مالیاتی','salary tax','مالیات بر درآمد'],formTool({live:true,
+T('salary-tax','محاسبه مالیات حقوق','Salary Income Tax','محاسبه مالیات پلکانی حقوق ماهانه با سقف معافیت قابل‌ویرایش','fin','banknote',['مالیات حقوق','مالیات دستمزد','معافیت مالیاتی','salary tax','مالیات بر درآمد'],formTool({live:true,
   fields:[
     {k:'salary',label:'حقوق و مزایای ماهانه مشمول',v:'',num:true,ph:'مثلاً ۳۰٬۰۰۰٬۰۰۰',unit:'تومان'},
     {k:'exemption',label:'سقف معافیت ماهانه',v:'24000000',num:true,unit:'تومان',hint:'طبق قانون بودجه سال جاری — در صورت تغییر قانون، این عدد را اصلاح کنید'}
@@ -3057,7 +3236,7 @@ T('sheba-check','اعتبارسنجی شماره شبا','Sheba (IBAN) Validator
   }
 }),{g:'شماره شبا با الگوریتم بین‌المللی ISO 7064 (Mod-97) بررسی می‌شود. کد سه‌رقمی بانک استخراج می‌شود اما نام بانک نمایش داده نمی‌شود چون این کدها گاه بر اثر ادغام بانک‌ها تغییر می‌کنند؛ کد استخراج‌شده را با بانک مقصد مطابقت دهید. این ابزار فقط ساختار را می‌سنجد، فعال‌بودن حساب را تأیید نمی‌کند.',x:'IR820540102680020817909002 ← بررسی صحت و استخراج کد بانک'});
 
-T('rent-deposit-convert','تبدیل رهن به اجاره','Rent/Deposit Converter','تبدیل بخشی از ودیعه مسکن به اجاره ماهانه و برعکس','util','home',['رهن به اجاره','تبدیل ودیعه','اجاره','رهن','مسکن'],formTool({live:true,
+T('rent-deposit-convert','تبدیل رهن به اجاره','Rent/Deposit Converter','تبدیل بخشی از ودیعه مسکن به اجاره ماهانه و برعکس','fin','home',['رهن به اجاره','تبدیل ودیعه','اجاره','رهن','مسکن'],formTool({live:true,
   fields:[
     {k:'amount',label:'مبلغی که می‌خواهید تبدیل کنید',v:'',num:true,ph:'مثلاً ۱۰۰٬۰۰۰٬۰۰۰',unit:'تومان'},
     {k:'rate',label:'نرخ تبدیل ماهانه',v:'3',num:true,unit:'٪',hint:'نرخ رایج بازار؛ بسته به توافق طرفین و اعلام سالانه متفاوت است — عدد را ویرایش کنید'}
@@ -3076,7 +3255,7 @@ T('rent-deposit-convert','تبدیل رهن به اجاره','Rent/Deposit Conve
   }
 }),{g:'برای تبدیل بخشی از رهن به اجاره (یا برعکس)، مبلغ موردنظر و نرخ تبدیل ماهانه توافق‌شده را وارد کنید. این نرخ ثابت قانونی نیست و هرساله/در هر معامله متفاوت است؛ قبل از قرارداد با نرخ روز بازار یا اعلام اتحادیه مشاوران املاک تطبیق دهید.',x:'۱۰۰ میلیون تبدیل با نرخ ۳٪ ← ۳ میلیون تومان اجاره اضافه در ماه'});
 
-T('mehrieh-value','محاسبه مهریه به نرخ روز','Mehrieh Current Value','محاسبه ارزش روز مهریه بر اساس تعداد سکه و قیمت روز','util','gem',['مهریه','نرخ روز مهریه','سکه بهار آزادی','mehrieh'],formTool({live:true,
+T('mehrieh-value','محاسبه مهریه به نرخ روز','Mehrieh Current Value','محاسبه ارزش روز مهریه بر اساس تعداد سکه و قیمت روز','fin','gem',['مهریه','نرخ روز مهریه','سکه بهار آزادی','mehrieh'],formTool({live:true,
   fields:[
     {k:'coins',label:'تعداد سکه بهار آزادی',v:'',num:true,ph:'مثلاً ۲۵۰'},
     {k:'coinPrice',label:'قیمت هر سکه (امروز)',v:'',num:true,ph:'قیمت روز را وارد کنید',unit:'تومان'},
@@ -3097,7 +3276,7 @@ T('mehrieh-value','محاسبه مهریه به نرخ روز','Mehrieh Current 
   }
 }),{g:'تعداد سکه مندرج در عقدنامه و قیمت روز هر سکه (طلا) را وارد کنید تا ارزش روز مهریه محاسبه شود. قیمت سکه بابت نوسان بازار، روزانه در سایت‌های معتبر طلا و ارز قابل مشاهده است.',x:'۲۵۰ سکه × ۵۰ میلیون تومان ← ۱۲٬۵۰۰٬۰۰۰٬۰۰۰ تومان'});
 
-T('realestate-commission','محاسبه کمیسیون املاک','Real Estate Commission','محاسبه حق کمیسیون مشاور املاک در معاملات خرید/فروش و رهن/اجاره','util','key-round',['کمیسیون املاک','حق کمیسیون','مشاور املاک','commission'],formTool({live:true,
+T('realestate-commission','محاسبه کمیسیون املاک','Real Estate Commission','محاسبه حق کمیسیون مشاور املاک در معاملات خرید/فروش و رهن/اجاره','fin','key-round',['کمیسیون املاک','حق کمیسیون','مشاور املاک','commission'],formTool({live:true,
   fields:[
     {k:'mode',label:'نوع معامله',opts:[['sale','خرید و فروش'],['rent','رهن و اجاره']],full:true},
     {k:'price',label:'مبلغ معامله (قیمت ملک یا رهن)',v:'',num:true,unit:'تومان'},
@@ -3129,7 +3308,7 @@ T('realestate-commission','محاسبه کمیسیون املاک','Real Estate 
   }
 }),{g:'نرخ‌های پیش‌فرض (۰٫۵٪ برای خرید و فروش، ۲۵٪ از یک ماه اجاره برای رهن و اجاره) رایج‌ترین نرخ‌های مصوب اتحادیهٔ مشاوران املاک است، اما ممکن است بر اساس شهر یا مبلغ معامله متفاوت باشد — قبل از قرارداد با بنگاه تطبیق دهید.',x:'رهن با اجاره ۵ میلیونی ← کمیسیون هر طرف ۱٬۲۵۰٬۰۰۰ تومان'});
 
-T('diya-fraction','محاسبه دیه','Diya (Blood Money) Calculator','تبدیل کسر دیه به مبلغ تومانی بر اساس دیه کامل سال جاری','util','scale',['دیه','ارش','دیه کامل','diya'],formTool({live:true,
+T('diya-fraction','محاسبه دیه','Diya (Blood Money) Calculator','تبدیل کسر دیه به مبلغ تومانی بر اساس دیه کامل سال جاری','fin','scale',['دیه','ارش','دیه کامل','diya'],formTool({live:true,
   fields:[
     {k:'full',label:'مبلغ دیه کامل سال جاری',v:'',num:true,ph:'طبق اعلام سالانه قوه قضاییه',unit:'تومان'},
     {k:'frac',label:'کسر دیه (طبق حکم یا نظر کارشناس)',opts:[['1','کامل (۱)'],['0.5','نصف (۱/۲)'],['0.3333','ثلث (۱/۳)'],['0.25','ربع (۱/۴)'],['0.2','خمس (۱/۵)'],['0.1','عشر (۱/۱۰)'],['custom','مقدار دلخواه (٪)']]},
@@ -3204,385 +3383,19 @@ T('pregnancy-calculator','محاسبه دوران بارداری','Pregnancy Cal
 
 
 
-T('image-resize-compress','فشرده‌سازی و تغییر اندازه عکس','Image Resize & Compress','کاهش حجم و تغییر ابعاد عکس با پیش‌نمایش زنده — کاملاً در مرورگر','img','scaling',['فشرده سازی عکس','تغییر اندازه عکس','کاهش حجم عکس','image compress','resize image','بهینه سازی عکس'],function(root,t){
-  root.innerHTML=`<div class="fade"><div class="panel">
-    <div data-dz>${dzHTML()}</div>
-    <div data-work hidden>
-      <canvas data-prev class="imgprev" style="max-height:360px;object-fit:contain"></canvas>
-      <div class="imginfo"><span>ابعاد اصلی: <b data-odim></b></span><span>حجم اصلی: <b data-osize></b></span></div>
-      <div class="fgrid" style="margin-top:16px">
-        <div class="field"><label>عرض</label><div class="iwrap"><input data-w type="number" inputmode="numeric"><span class="funit">px</span></div></div>
-        <div class="field"><label>ارتفاع</label><div class="iwrap"><input data-h type="number" inputmode="numeric"><span class="funit">px</span></div></div>
-        <div class="field full" style="display:flex;align-items:center;gap:8px;flex-direction:row-reverse;justify-content:flex-end">
-          <input type="checkbox" id="rsLock" checked style="width:17px;height:17px"><label for="rsLock" style="margin:0;cursor:pointer">حفظ نسبت ابعاد</label>
-        </div>
-        <div class="field"><label>فرمت خروجی</label><div class="iwrap"><select data-fmt><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option><option value="image/png">PNG</option></select></div></div>
-        <div class="field" data-qwrap><label>کیفیت (<span data-qval>80</span>٪)</label><div class="iwrap"><input data-q type="range" min="10" max="100" value="80"></div></div>
-      </div>
-      <div class="imginfo" style="margin-top:12px;font-size:13.5px"><span>حجم خروجی برآوردی: <b data-nsize style="color:var(--acc)">…</b></span><span data-ratio></span></div>
-      <div class="pactions" style="justify-content:center"><button type="button" class="btn pri" data-dl>${ic('download')} دانلود عکس خروجی</button>
-      <button type="button" class="btn ghost" data-reset>${ic('rotate-ccw')} عکس دیگر</button></div>
-    </div>
-  </div></div>`;
-  const dzBox=$('[data-dz]',root),work=$('[data-work]',root),prev=$('[data-prev]',root),ctx=prev.getContext('2d');
-  const wEl=$('[data-w]',root),hEl=$('[data-h]',root),fmtEl=$('[data-fmt]',root),qEl=$('[data-q]',root),qval=$('[data-qval]',root),qwrap=$('[data-qwrap]',root);
-  let natW=0,natH=0,ratio=1,origBytes=0,fileBase='image';
-  function toggleQ(){qwrap.style.display=fmtEl.value==='image/png'?'none':''}
-  function render(){
-    prev.width=natW;prev.height=natH;
-    ctx.clearRect(0,0,natW,natH);
-    ctx.drawImage(imgEl,0,0,natW,natH);
-    updateEstimate();
-  }
-  let imgEl=null,debounceT=null;
-  async function updateEstimate(){
-    clearTimeout(debounceT);
-    debounceT=setTimeout(async()=>{
-      const w=Math.max(1,+wEl.value||natW),h=Math.max(1,+hEl.value||natH);
-      const out=document.createElement('canvas');out.width=w;out.height=h;
-      out.getContext('2d').drawImage(imgEl,0,0,w,h);
-      const q=fmtEl.value==='image/png'?undefined:(+qEl.value/100);
-      const sz=await canvasSize(out,fmtEl.value,q);
-      $('[data-nsize]',root).textContent=humanBytes(sz);
-      const pct=origBytes?Math.round((1-sz/origBytes)*100):0;
-      $('[data-ratio]',root).innerHTML=pct>0?`<span style="color:var(--acc)">${faD(pct)}٪ کاهش حجم</span>`:(pct<0?`<span style="color:var(--err)">${faD(-pct)}٪ افزایش حجم</span>`:'');
-    },250);
-  }
-  async function loadFile(file){
-    try{
-      const {img,url}=await loadImageFromFile(file);
-      imgEl=img;natW=img.naturalWidth;natH=img.naturalHeight;ratio=natW/natH;origBytes=file.size;
-      fileBase=(file.name||'image').replace(/\.[^.]+$/,'');
-      wEl.value=natW;hEl.value=natH;
-      $('[data-odim]',root).textContent=`${faD(natW)}×${faD(natH)}`;
-      $('[data-osize]',root).textContent=humanBytes(origBytes);
-      dzBox.hidden=true;work.hidden=false;
-      render();
-    }catch(e){toast(e.message)}
-  }
-  wireDropzone($('.dz',dzBox),loadFile);
-  wEl.addEventListener('input',()=>{if($('#rsLock',root).checked)hEl.value=Math.round(wEl.value/ratio);updateEstimate()});
-  hEl.addEventListener('input',()=>{if($('#rsLock',root).checked)wEl.value=Math.round(hEl.value*ratio);updateEstimate()});
-  fmtEl.addEventListener('change',()=>{toggleQ();updateEstimate()});
-  qEl.addEventListener('input',()=>{qval.textContent=qEl.value;updateEstimate()});
-  $('[data-dl]',root).addEventListener('click',()=>{
-    const w=Math.max(1,+wEl.value||natW),h=Math.max(1,+hEl.value||natH);
-    const out=document.createElement('canvas');out.width=w;out.height=h;
-    out.getContext('2d').drawImage(imgEl,0,0,w,h);
-    const ext={'image/jpeg':'jpg','image/webp':'webp','image/png':'png'}[fmtEl.value];
-    const q=fmtEl.value==='image/png'?undefined:(+qEl.value/100);
-    downloadCanvas(out,`${fileBase}-${w}x${h}.${ext}`,fmtEl.value,q);
-  });
-  $('[data-reset]',root).addEventListener('click',()=>{dzBox.hidden=false;work.hidden=true;imgEl=null});
-  toggleQ();
-},{g:'عکس را انتخاب کنید؛ ابعاد یا کیفیت را تغییر دهید تا حجم خروجی برآوردی زنده به‌روز شود. پردازش کاملاً در مرورگر خودتان انجام می‌شود، عکس هیچ‌وقت به سروری فرستاده نمی‌شود.',x:'عکس ۴۰۰۰×۳۰۰۰ و ۸ مگابایتی ← تغییر به ۱۲۰۰ پیکسل عرض با کیفیت ۸۰٪ معمولاً به کمتر از ۳۰۰ کیلوبایت می‌رسد',faq:[['کیفیت عکس کم می‌شود؟','در فرمت JPG و WebP، کاهش عدد کیفیت حجم را کم می‌کند اما افت کیفیت بصری هم دارد؛ برای اکثر کاربردهای وب، ۷۰ تا ۸۵ درصد تعادل خوبی است.'],['فرمت PNG چرا کیفیت ندارد؟','PNG بدون افت (lossless) است؛ حجمش فقط به تعداد رنگ‌ها و فشرده‌سازی بستگی دارد، نه یک عدد کیفیت.']]});
+/* ============================================================
+   تصویر (ثبت ابزارها؛ بدنه در chunk-image.js)
+============================================================ */
+T('image-resize-compress','فشرده‌سازی و تغییر اندازه عکس','Image Resize & Compress','کاهش حجم و تغییر ابعاد عکس با پیش‌نمایش زنده — کاملاً در مرورگر','img','scaling',['فشرده سازی عکس','تغییر اندازه عکس','کاهش حجم عکس','image compress','resize image','بهینه سازی عکس'],lazyTool('image'),{g:'عکس را انتخاب کنید؛ ابعاد یا کیفیت را تغییر دهید تا حجم خروجی برآوردی زنده به‌روز شود. پردازش کاملاً در مرورگر خودتان انجام می‌شود، عکس هیچ‌وقت به سروری فرستاده نمی‌شود.',x:'عکس ۴۰۰۰×۳۰۰۰ و ۸ مگابایتی ← تغییر به ۱۲۰۰ پیکسل عرض با کیفیت ۸۰٪ معمولاً به کمتر از ۳۰۰ کیلوبایت می‌رسد',faq:[['کیفیت عکس کم می‌شود؟','در فرمت JPG و WebP، کاهش عدد کیفیت حجم را کم می‌کند اما افت کیفیت بصری هم دارد؛ برای اکثر کاربردهای وب، ۷۰ تا ۸۵ درصد تعادل خوبی است.'],['فرمت PNG چرا کیفیت ندارد؟','PNG بدون افت (lossless) است؛ حجمش فقط به تعداد رنگ‌ها و فشرده‌سازی بستگی دارد، نه یک عدد کیفیت.']]});
 
-T('image-format-convert','تبدیل فرمت عکس','Image Format Converter','تبدیل عکس بین JPG، PNG و WebP با مقایسه حجم خروجی','img','image-down',['تبدیل فرمت عکس','jpg به png','png به jpg','webp','image format converter'],function(root,t){
-  root.innerHTML=`<div class="fade"><div class="panel">
-    <div data-dz>${dzHTML()}</div>
-    <div data-work hidden>
-      <canvas data-prev class="imgprev" style="max-height:340px;object-fit:contain"></canvas>
-      <div class="imginfo"><span>ابعاد: <b data-odim></b></span><span>فرمت اصلی: <b data-ofmt></b></span><span>حجم اصلی: <b data-osize></b></span></div>
-      <div class="seg" role="tablist" style="margin-top:16px">
-        <button type="button" data-f="image/jpeg" class="on">JPG</button>
-        <button type="button" data-f="image/png">PNG</button>
-        <button type="button" data-f="image/webp">WebP</button>
-      </div>
-      <div class="field" data-qwrap style="margin-top:10px"><label>کیفیت (<span data-qval>90</span>٪)</label><div class="iwrap"><input data-q type="range" min="10" max="100" value="90"></div></div>
-      <div class="imginfo" style="margin-top:4px;font-size:13.5px"><span>حجم خروجی: <b data-nsize style="color:var(--acc)">…</b></span><span data-ratio></span></div>
-      <div class="pactions" style="justify-content:center"><button type="button" class="btn pri" data-dl>${ic('download')} دانلود</button>
-      <button type="button" class="btn ghost" data-reset>${ic('rotate-ccw')} عکس دیگر</button></div>
-    </div>
-  </div></div>`;
-  const dzBox=$('[data-dz]',root),work=$('[data-work]',root),prev=$('[data-prev]',root),ctx=prev.getContext('2d');
-  const qEl=$('[data-q]',root),qval=$('[data-qval]',root),qwrap=$('[data-qwrap]',root);
-  let imgEl=null,natW=0,natH=0,origBytes=0,fileBase='image',fmt='image/jpeg',debounceT=null;
-  function toggleQ(){qwrap.style.display=fmt==='image/png'?'none':''}
-  async function updateEstimate(){
-    clearTimeout(debounceT);
-    debounceT=setTimeout(async()=>{
-      const q=fmt==='image/png'?undefined:(+qEl.value/100);
-      const sz=await canvasSize(prev,fmt,q);
-      $('[data-nsize]',root).textContent=humanBytes(sz);
-      const pct=origBytes?Math.round((1-sz/origBytes)*100):0;
-      $('[data-ratio]',root).innerHTML=pct>0?`<span style="color:var(--acc)">${faD(pct)}٪ کمتر از اصلی</span>`:(pct<0?`<span style="color:var(--err)">${faD(-pct)}٪ بیشتر از اصلی</span>`:'');
-    },200);
-  }
-  async function loadFile(file){
-    try{
-      const {img}=await loadImageFromFile(file);
-      imgEl=img;natW=img.naturalWidth;natH=img.naturalHeight;origBytes=file.size;
-      fileBase=(file.name||'image').replace(/\.[^.]+$/,'');
-      prev.width=natW;prev.height=natH;ctx.clearRect(0,0,natW,natH);ctx.drawImage(img,0,0);
-      $('[data-odim]',root).textContent=`${faD(natW)}×${faD(natH)}`;
-      $('[data-ofmt]',root).textContent=(file.type||'نامشخص').replace('image/','').toUpperCase();
-      $('[data-osize]',root).textContent=humanBytes(origBytes);
-      dzBox.hidden=true;work.hidden=false;
-      updateEstimate();
-    }catch(e){toast(e.message)}
-  }
-  wireDropzone($('.dz',dzBox),loadFile);
-  $$('[data-f]',root).forEach(b=>b.addEventListener('click',()=>{
-    $$('[data-f]',root).forEach(x=>x.classList.toggle('on',x===b));
-    fmt=b.dataset.f;toggleQ();updateEstimate();
-  }));
-  qEl.addEventListener('input',()=>{qval.textContent=qEl.value;updateEstimate()});
-  $('[data-dl]',root).addEventListener('click',()=>{
-    const ext={'image/jpeg':'jpg','image/webp':'webp','image/png':'png'}[fmt];
-    const q=fmt==='image/png'?undefined:(+qEl.value/100);
-    downloadCanvas(prev,`${fileBase}.${ext}`,fmt,q);
-  });
-  $('[data-reset]',root).addEventListener('click',()=>{dzBox.hidden=false;work.hidden=true;imgEl=null});
-  toggleQ();
-},{g:'عکس را انتخاب کنید و فرمت خروجی را از سه گزینه انتخاب کنید؛ حجم تخمینی هر فرمت بلافاصله نمایش داده می‌شود تا بهترین گزینه را خودتان انتخاب کنید.',x:'عکس PNG اسکرین‌شات ← تبدیل به WebP معمولاً حجم را بدون افت محسوس کیفیت به‌شدت کم می‌کند',faq:[['WebP چیست؟','فرمتی جدیدتر از گوگل که معمولاً در حجم کمتر، کیفیت مشابه JPG یا PNG می‌دهد و همه مرورگرهای امروزی از آن پشتیبانی می‌کنند.'],['کدام فرمت را انتخاب کنم؟','برای عکس با افکت‌های دوربین، JPG یا WebP؛ برای لوگو، آیکون یا تصویر با پس‌زمینه شفاف، PNG مناسب‌تر است.']]});
+T('image-format-convert','تبدیل فرمت عکس','Image Format Converter','تبدیل عکس بین JPG، PNG و WebP با مقایسه حجم خروجی','img','image-down',['تبدیل فرمت عکس','jpg به png','png به jpg','webp','image format converter'],lazyTool('image'),{g:'عکس را انتخاب کنید و فرمت خروجی را از سه گزینه انتخاب کنید؛ حجم تخمینی هر فرمت بلافاصله نمایش داده می‌شود تا بهترین گزینه را خودتان انتخاب کنید.',x:'عکس PNG اسکرین‌شات ← تبدیل به WebP معمولاً حجم را بدون افت محسوس کیفیت به‌شدت کم می‌کند',faq:[['WebP چیست؟','فرمتی جدیدتر از گوگل که معمولاً در حجم کمتر، کیفیت مشابه JPG یا PNG می‌دهد و همه مرورگرهای امروزی از آن پشتیبانی می‌کنند.'],['کدام فرمت را انتخاب کنم؟','برای عکس با افکت‌های دوربین، JPG یا WebP؛ برای لوگو، آیکون یا تصویر با پس‌زمینه شفاف، PNG مناسب‌تر است.']]});
 
-T('image-crop-rotate','برش و چرخش عکس','Image Crop & Rotate','برش ناحیه دلخواه، چرخش ۹۰ درجه و قرینه کردن عکس','img','crop',['برش عکس','چرخش عکس','کراپ','crop image','rotate image','قرینه عکس'],function(root,t){
-  root.innerHTML=`<div class="fade"><div class="panel">
-    <div data-dz>${dzHTML()}</div>
-    <div data-work hidden>
-      <div class="pactions" style="justify-content:center;margin-bottom:10px">
-        <button type="button" class="btn ghost sm" data-rot="-90">${ic('rotate-ccw')} ۹۰ درجه</button>
-        <button type="button" class="btn ghost sm" data-rot="90">${ic('rotate-cw')} ۹۰ درجه</button>
-        <button type="button" class="btn ghost sm" data-flip="h">قرینه افقی</button>
-        <button type="button" class="btn ghost sm" data-flip="v">قرینه عمودی</button>
-        <button type="button" class="btn ghost sm" data-full>کل عکس</button>
-      </div>
-      <div class="cropwrap" data-wrap>
-        <canvas data-work-canvas></canvas>
-        <div class="cropbox" data-box><i class="rs"></i></div>
-      </div>
-      <div class="imginfo"><span data-selinfo></span></div>
-      <div class="pactions" style="justify-content:center"><button type="button" class="btn pri" data-apply>${ic('crop')} اعمال برش</button></div>
-      <div data-result hidden style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px">
-        <canvas data-outcanvas class="imgprev" style="max-height:320px;object-fit:contain"></canvas>
-        <div class="imginfo"><span data-outdim></span></div>
-        <div class="pactions" style="justify-content:center">
-          <button type="button" class="btn pri" data-dl>${ic('download')} دانلود (PNG)</button>
-          <button type="button" class="btn ghost" data-reset>${ic('rotate-ccw')} عکس دیگر</button>
-        </div>
-      </div>
-    </div>
-  </div></div>`;
-  const dzBox=$('[data-dz]',root),work=$('[data-work]',root),wrap=$('[data-wrap]',root);
-  const cv=$('[data-work-canvas]',root),ctx=cv.getContext('2d'),box=$('[data-box]',root);
-  const resultBox=$('[data-result]',root),outcv=$('[data-outcanvas]',root);
-  let baseImg=null,angle=0,flipH=false,flipV=false,fileBase='image';
-  let wW=0,wH=0; // working (rotated) natural dimensions
-  let sel={x:0.1,y:0.1,w:0.8,h:0.8}; // fractions of working canvas
-  function buildWorking(){
-    const iw=baseImg.naturalWidth,ih=baseImg.naturalHeight;
-    const swapped=(angle%180!==0);
-    wW=swapped?ih:iw;wH=swapped?iw:ih;
-    cv.width=wW;cv.height=wH;
-    ctx.save();
-    ctx.translate(wW/2,wH/2);
-    ctx.rotate(angle*Math.PI/180);
-    ctx.scale(flipH?-1:1,flipV?-1:1);
-    ctx.drawImage(baseImg,-iw/2,-ih/2,iw,ih);
-    ctx.restore();
-    drawBox();
-  }
-  function drawBox(){
-    const rect=cv.getBoundingClientRect();
-    box.style.left=(sel.x*rect.width)+'px';
-    box.style.top=(sel.y*rect.height)+'px';
-    box.style.width=(sel.w*rect.width)+'px';
-    box.style.height=(sel.h*rect.height)+'px';
-    $('[data-selinfo]',root).textContent=`ناحیه انتخاب: ${faD(Math.round(sel.w*wW))}×${faD(Math.round(sel.h*wH))} پیکسل`;
-  }
-  function clampSel(){
-    sel.w=Math.min(1,Math.max(0.04,sel.w));sel.h=Math.min(1,Math.max(0.04,sel.h));
-    sel.x=Math.min(1-sel.w,Math.max(0,sel.x));sel.y=Math.min(1-sel.h,Math.max(0,sel.y));
-  }
-  async function loadFile(file){
-    try{
-      const {img}=await loadImageFromFile(file);
-      baseImg=img;angle=0;flipH=false;flipV=false;sel={x:0.1,y:0.1,w:0.8,h:0.8};
-      fileBase=(file.name||'image').replace(/\.[^.]+$/,'');
-      dzBox.hidden=true;work.hidden=false;resultBox.hidden=true;
-      buildWorking();
-    }catch(e){toast(e.message)}
-  }
-  wireDropzone($('.dz',dzBox),loadFile);
-  window.addEventListener('resize',()=>{if(baseImg)drawBox()});
-  $$('[data-rot]',root).forEach(b=>b.addEventListener('click',()=>{
-    angle=((angle+(+b.dataset.rot))%360+360)%360;sel={x:0.1,y:0.1,w:0.8,h:0.8};buildWorking();
-  }));
-  $$('[data-flip]',root).forEach(b=>b.addEventListener('click',()=>{
-    if(b.dataset.flip==='h')flipH=!flipH;else flipV=!flipV;buildWorking();
-  }));
-  $('[data-full]',root).addEventListener('click',()=>{sel={x:0,y:0,w:1,h:1};clampSel();drawBox()});
-  // drag & resize
-  let mode=null,start=null;
-  box.addEventListener('pointerdown',e=>{
-    e.preventDefault();box.setPointerCapture(e.pointerId);
-    mode=e.target.classList.contains('rs')?'resize':'move';
-    start={px:e.clientX,py:e.clientY,sel:{...sel}};
-  });
-  box.addEventListener('pointermove',e=>{
-    if(!mode)return;
-    const rect=cv.getBoundingClientRect();
-    const dx=(e.clientX-start.px)/rect.width,dy=(e.clientY-start.py)/rect.height;
-    if(mode==='move'){sel.x=start.sel.x+dx;sel.y=start.sel.y+dy}
-    else{sel.w=start.sel.w+dx;sel.h=start.sel.h+dy}
-    clampSel();drawBox();
-  });
-  box.addEventListener('pointerup',e=>{mode=null;try{box.releasePointerCapture(e.pointerId)}catch(_e){}});
-  $('[data-apply]',root).addEventListener('click',()=>{
-    const sx=Math.round(sel.x*wW),sy=Math.round(sel.y*wH),sw=Math.round(sel.w*wW),sh=Math.round(sel.h*wH);
-    if(sw<1||sh<1){toast('ناحیه انتخاب‌شده خیلی کوچک است.');return}
-    outcv.width=sw;outcv.height=sh;
-    outcv.getContext('2d').drawImage(cv,sx,sy,sw,sh,0,0,sw,sh);
-    $('[data-outdim]',root).textContent=`${faD(sw)}×${faD(sh)} پیکسل`;
-    resultBox.hidden=false;
-    resultBox.scrollIntoView({behavior:'smooth',block:'nearest'});
-  });
-  $('[data-dl]',root).addEventListener('click',()=>downloadCanvas(outcv,`${fileBase}-crop.png`,'image/png'));
-  $('[data-reset]',root).addEventListener('click',()=>{dzBox.hidden=false;work.hidden=true;baseImg=null});
-},{g:'عکس را انتخاب کنید؛ با دکمه‌های بالا بچرخانید یا قرینه کنید، سپس با کشیدن کادر سبز، ناحیه موردنظر برای برش را مشخص کنید و «اعمال برش» را بزنید.',x:'عکس افقی گرفته‌شده با گوشی ← چرخش ۹۰ درجه و برش حاشیه‌های اضافه',faq:[['کیفیت عکس بعد از برش کم می‌شود؟','خیر؛ چون همه پردازش روی پیکسل‌های اصلی عکس انجام می‌شود، نه نسخه فشرده‌شده.'],['خروجی چه فرمتی است؟','PNG، تا هیچ افت کیفیتی در برش رخ ندهد.']]});
+T('image-crop-rotate','برش و چرخش عکس','Image Crop & Rotate','برش ناحیه دلخواه، چرخش ۹۰ درجه و قرینه کردن عکس','img','crop',['برش عکس','چرخش عکس','کراپ','crop image','rotate image','قرینه عکس'],lazyTool('image'),{g:'عکس را انتخاب کنید؛ با دکمه‌های بالا بچرخانید یا قرینه کنید، سپس با کشیدن کادر سبز، ناحیه موردنظر برای برش را مشخص کنید و «اعمال برش» را بزنید.',x:'عکس افقی گرفته‌شده با گوشی ← چرخش ۹۰ درجه و برش حاشیه‌های اضافه',faq:[['کیفیت عکس بعد از برش کم می‌شود؟','خیر؛ چون همه پردازش روی پیکسل‌های اصلی عکس انجام می‌شود، نه نسخه فشرده‌شده.'],['خروجی چه فرمتی است؟','PNG، تا هیچ افت کیفیتی در برش رخ ندهد.']]});
 
-T('image-watermark','افزودن واترمارک به عکس','Image Watermark','افزودن متن واترمارک به عکس با کنترل موقعیت، اندازه و شفافیت','img','droplet',['واترمارک','افزودن متن به عکس','watermark','لوگو روی عکس','کپی رایت عکس'],function(root,t){
-  root.innerHTML=`<div class="fade"><div class="panel">
-    <div data-dz>${dzHTML()}</div>
-    <div data-work hidden>
-      <canvas data-prev class="imgprev" style="max-height:360px;object-fit:contain"></canvas>
-      <div class="fgrid" style="margin-top:14px">
-        <div class="field full"><label>متن واترمارک</label><div class="iwrap"><input data-txt value="© نام شما" placeholder="مثلاً © سایت من"></div></div>
-        <div class="field"><label>اندازه قلم</label><div class="iwrap"><input data-size type="range" min="12" max="160" value="36"></div></div>
-        <div class="field"><label>شفافیت (<span data-oval>55</span>٪)</label><div class="iwrap"><input data-op type="range" min="10" max="100" value="55"></div></div>
-        <div class="field"><label>رنگ</label><div class="iwrap"><input data-color type="color" value="#ffffff" style="padding:4px;height:44px;cursor:pointer"></div></div>
-        <div class="field"><label>موقعیت</label><div class="iwrap"><select data-pos>
-          <option value="tl">بالا-چپ</option><option value="tc">بالا-وسط</option><option value="tr">بالا-راست</option>
-          <option value="cl">وسط-چپ</option><option value="cc" selected>مرکز</option><option value="cr">وسط-راست</option>
-          <option value="bl">پایین-چپ</option><option value="bc">پایین-وسط</option><option value="br">پایین-راست</option>
-          <option value="tile">کاشی‌کاری (تکرار)</option>
-        </select></div></div>
-      </div>
-      <div class="pactions" style="justify-content:center"><button type="button" class="btn pri" data-dl>${ic('download')} دانلود (PNG)</button>
-      <button type="button" class="btn ghost" data-reset>${ic('rotate-ccw')} عکس دیگر</button></div>
-    </div>
-  </div></div>`;
-  const dzBox=$('[data-dz]',root),work=$('[data-work]',root),prev=$('[data-prev]',root),ctx=prev.getContext('2d');
-  const txt=$('[data-txt]',root),size=$('[data-size]',root),op=$('[data-op]',root),oval=$('[data-oval]',root),color=$('[data-color]',root),pos=$('[data-pos]',root);
-  let imgEl=null,natW=0,natH=0,fileBase='image';
-  function render(){
-    prev.width=natW;prev.height=natH;
-    ctx.clearRect(0,0,natW,natH);
-    ctx.drawImage(imgEl,0,0,natW,natH);
-    const s=+size.value,label=txt.value||'';
-    ctx.font=`700 ${s}px Vazirmatn, sans-serif`;
-    ctx.fillStyle=color.value;
-    ctx.globalAlpha=+op.value/100;
-    ctx.textBaseline='middle';
-    if(!label){ctx.globalAlpha=1;return}
-    if(pos.value==='tile'){
-      ctx.textAlign='center';
-      const tw=ctx.measureText(label).width+s*2,th=s*3;
-      ctx.save();ctx.translate(natW/2,natH/2);ctx.rotate(-0.4);ctx.translate(-natW/2,-natH/2);
-      for(let y=-th;y<natH+th;y+=th)for(let x=-tw;x<natW+tw;x+=tw)ctx.fillText(label,x,y);
-      ctx.restore();
-    }else{
-      const pad=Math.max(10,s*0.5);
-      const align={tl:'left',cl:'left',bl:'left',tc:'center',cc:'center',bc:'center',tr:'right',cr:'right',br:'right'}[pos.value];
-      ctx.textAlign=align;
-      let x=align==='left'?pad:align==='right'?natW-pad:natW/2;
-      let y=pos.value[0]==='t'?pad+s/2:pos.value[0]==='b'?natH-pad-s/2:natH/2;
-      ctx.fillText(label,x,y);
-    }
-    ctx.globalAlpha=1;
-  }
-  async function loadFile(file){
-    try{
-      const {img}=await loadImageFromFile(file);
-      imgEl=img;natW=img.naturalWidth;natH=img.naturalHeight;
-      fileBase=(file.name||'image').replace(/\.[^.]+$/,'');
-      dzBox.hidden=true;work.hidden=false;
-      render();
-    }catch(e){toast(e.message)}
-  }
-  wireDropzone($('.dz',dzBox),loadFile);
-  [txt,size,op,color,pos].forEach(el=>el.addEventListener('input',render));
-  size.addEventListener('input',()=>{});
-  op.addEventListener('input',()=>oval.textContent=op.value);
-  $('[data-dl]',root).addEventListener('click',()=>downloadCanvas(prev,`${fileBase}-watermark.png`,'image/png'));
-  $('[data-reset]',root).addEventListener('click',()=>{dzBox.hidden=false;work.hidden=true;imgEl=null});
-},{g:'عکس را انتخاب کنید، متن واترمارک را بنویسید و موقعیت، اندازه، رنگ و شفافیت آن را تنظیم کنید تا بلافاصله روی پیش‌نمایش ببینید. خروجی PNG است تا شفافیت واترمارک حفظ شود.',x:'عکس محصول فروشگاه ← واترمارک «© نام فروشگاه» در گوشه پایین با شفافیت ۵۰٪'});
+T('image-watermark','افزودن واترمارک به عکس','Image Watermark','افزودن متن واترمارک به عکس با کنترل موقعیت، اندازه و شفافیت','img','droplet',['واترمارک','افزودن متن به عکس','watermark','لوگو روی عکس','کپی رایت عکس'],lazyTool('image'),{g:'عکس را انتخاب کنید، متن واترمارک را بنویسید و موقعیت، اندازه، رنگ و شفافیت آن را تنظیم کنید تا بلافاصله روی پیش‌نمایش ببینید. خروجی PNG است تا شفافیت واترمارک حفظ شود.',x:'عکس محصول فروشگاه ← واترمارک «© نام فروشگاه» در گوشه پایین با شفافیت ۵۰٪'});
 
-T('image-to-base64','تبدیل عکس به Base64','Image to Base64','تبدیل عکس به رشته Base64 / Data URI برای استفاده در کد','img','binary',['عکس به base64','image to base64','data uri','تبدیل عکس به کد'],function(root,t){
-  root.innerHTML=`<div class="fade"><div class="panel">
-    <div class="seg" role="tablist">
-      <button type="button" data-mode="enc" class="on">عکس ← Base64</button>
-      <button type="button" data-mode="dec">Base64 ← عکس</button>
-    </div>
-    <div data-encwrap style="margin-top:14px">
-      <div data-dz>${dzHTML()}</div>
-      <div data-work hidden>
-        <canvas data-prev class="imgprev" style="max-height:260px;object-fit:contain"></canvas>
-        <div class="imginfo"><span>حجم اصلی: <b data-osize></b></span><span>حجم Base64: <b data-bsize></b></span><span data-pct></span></div>
-        <div class="field full" style="margin-top:12px"><label>رشته Data URI</label><div class="iwrap"><textarea data-out rows="6" readonly style="font-family:var(--mono);font-size:11.5px;direction:ltr;text-align:left"></textarea></div></div>
-        <div class="pactions" style="justify-content:center">
-          <button type="button" class="btn pri" data-copyuri>${ic('copy')} کپی Data URI</button>
-          <button type="button" class="btn ghost" data-copyraw>${ic('copy')} کپی فقط Base64</button>
-          <button type="button" class="btn ghost" data-reset>${ic('rotate-ccw')} عکس دیگر</button>
-        </div>
-      </div>
-    </div>
-    <div data-decwrap hidden style="margin-top:14px">
-      <div class="field full"><label>رشته Base64 یا Data URI را اینجا بچسبانید</label><div class="iwrap"><textarea data-decin rows="6" placeholder="data:image/png;base64,… یا فقط رشته base64" style="font-family:var(--mono);font-size:11.5px;direction:ltr;text-align:left"></textarea></div></div>
-      <div data-decres hidden style="text-align:center">
-        <canvas data-deccanvas class="imgprev" style="max-height:300px;object-fit:contain"></canvas>
-        <div class="pactions" style="justify-content:center"><button type="button" class="btn pri" data-decdl>${ic('download')} دانلود عکس</button></div>
-      </div>
-    </div>
-  </div></div>`;
-  const encwrap=$('[data-encwrap]',root),decwrap=$('[data-decwrap]',root);
-  const dzBox=$('[data-dz]',root),work=$('[data-work]',root),prev=$('[data-prev]',root),ctx=prev.getContext('2d'),out=$('[data-out]',root);
-  let dataURI='',fileBase='image';
-  async function loadFile(file){
-    try{
-      const {img}=await loadImageFromFile(file);
-      const r=new FileReader();
-      r.onload=()=>{
-        dataURI=r.result;
-        prev.width=img.naturalWidth;prev.height=img.naturalHeight;ctx.drawImage(img,0,0);
-        fileBase=(file.name||'image').replace(/\.[^.]+$/,'');
-        $('[data-osize]',root).textContent=humanBytes(file.size);
-        $('[data-bsize]',root).textContent=humanBytes(dataURI.length);
-        const pct=Math.round((dataURI.length/file.size-1)*100);
-        $('[data-pct]',root).innerHTML=`<span style="color:var(--warn)">${faD(pct)}٪ حجیم‌تر از فایل اصلی</span>`;
-        out.value=dataURI;
-        dzBox.hidden=true;work.hidden=false;
-      };
-      r.readAsDataURL(file);
-    }catch(e){toast(e.message)}
-  }
-  wireDropzone($('.dz',dzBox),loadFile);
-  $('[data-copyuri]',root)?.addEventListener('click',()=>copyText(dataURI));
-  $('[data-copyraw]',root).addEventListener('click',()=>copyText(dataURI.split(',')[1]||dataURI));
-  $('[data-reset]',root).addEventListener('click',()=>{dzBox.hidden=false;work.hidden=true});
-  // mode switch
-  $$('[data-mode]',root).forEach(b=>b.addEventListener('click',()=>{
-    $$('[data-mode]',root).forEach(x=>x.classList.toggle('on',x===b));
-    const enc=b.dataset.mode==='enc';encwrap.hidden=!enc;decwrap.hidden=enc;
-  }));
-  // decode
-  const decin=$('[data-decin]',root),decres=$('[data-decres]',root),deccv=$('[data-deccanvas]',root);
-  let decBlob=null;
-  decin.addEventListener('input',()=>{
-    let v=decin.value.trim();
-    if(!v){decres.hidden=true;return}
-    if(!v.startsWith('data:'))v='data:image/png;base64,'+v.replace(/\s+/g,'');
-    const img=new Image();
-    img.onload=()=>{
-      deccv.width=img.naturalWidth;deccv.height=img.naturalHeight;
-      deccv.getContext('2d').drawImage(img,0,0);
-      decres.hidden=false;
-    };
-    img.onerror=()=>{decres.hidden=true;toast('رشته Base64 معتبر نیست یا تصویر قابل‌خواندن نیست.')};
-    img.src=v;
-  });
-  $('[data-decdl]',root).addEventListener('click',()=>downloadCanvas(deccv,'decoded-image.png','image/png'));
-},{g:'برای تبدیل عکس به Base64، فایل را انتخاب کنید و رشته Data URI یا فقط بخش Base64 را کپی کنید — برای embed کردن عکس مستقیم در HTML/CSS یا JSON کاربرد دارد. برای مسیر برعکس، تب دوم را بزنید و رشته را بچسبانید.',x:'آیکون کوچک ۲ کیلوبایتی ← رشته Base64 برای <img src="data:image/png;base64,…">',faq:[['چرا حجم Base64 بیشتر از فایل اصلی است؟','چون Base64 داده دودویی را با حروف و اعداد متنی کدگذاری می‌کند که تقریباً ۳۳٪ حجم اضافه می‌کند؛ این یک رفتار طبیعی و همیشگی Base64 است.'],['چه زمانی از Base64 استفاده کنم؟','برای آیکون‌های خیلی کوچک که می‌خواهید در CSS/HTML بدون یک درخواست شبکه جداگانه embed شوند.']]});
+T('image-to-base64','تبدیل عکس به Base64','Image to Base64','تبدیل عکس به رشته Base64 / Data URI برای استفاده در کد','img','binary',['عکس به base64','image to base64','data uri','تبدیل عکس به کد'],lazyTool('image'),{g:'برای تبدیل عکس به Base64، فایل را انتخاب کنید و رشته Data URI یا فقط بخش Base64 را کپی کنید — برای embed کردن عکس مستقیم در HTML/CSS یا JSON کاربرد دارد. برای مسیر برعکس، تب دوم را بزنید و رشته را بچسبانید.',x:'آیکون کوچک ۲ کیلوبایتی ← رشته Base64 برای <img src="data:image/png;base64,…">',faq:[['چرا حجم Base64 بیشتر از فایل اصلی است؟','چون Base64 داده دودویی را با حروف و اعداد متنی کدگذاری می‌کند که تقریباً ۳۳٪ حجم اضافه می‌کند؛ این یک رفتار طبیعی و همیشگی Base64 است.'],['چه زمانی از Base64 استفاده کنم؟','برای آیکون‌های خیلی کوچک که می‌خواهید در CSS/HTML بدون یک درخواست شبکه جداگانه embed شوند.']]});
+
 
 
 
@@ -4904,116 +4717,7 @@ T('hangman-game','بازی دار (حدس کلمه)','Hangman Word Game','حرف
 
 
 
-T('invoice-generator','صدور فاکتور','Invoice Generator','ساخت فاکتور فروش حرفه‌ای با محاسبه خودکار مالیات و ارزش‌افزوده، آماده چاپ یا PDF','acc','stamp',['فاکتور','صدور فاکتور','invoice','فاکتور فروش','صورتحساب','پیش فاکتور'],function(root,t){
-  root.innerHTML=`<div class="fade"><div class="panel">
-    <div data-form>
-      <div class="dsec">اطلاعات فروشنده (صادرکننده فاکتور)</div>
-      <div class="fgrid">
-        <div class="field full"><label for="ivIssuerName">نام شرکت یا شخص</label><div class="iwrap"><input id="ivIssuerName" placeholder="مثلاً فروشگاه نمونه"></div></div>
-        <div class="field"><label for="ivIssuerPhone">شماره تماس</label><div class="iwrap"><input id="ivIssuerPhone" inputmode="tel" placeholder="۰۲۱-۱۲۳۴۵۶۷۸"></div></div>
-        <div class="field full"><label for="ivIssuerAddr">آدرس</label><div class="iwrap"><input id="ivIssuerAddr" placeholder="آدرس کامل فروشنده"></div></div>
-      </div>
-      <div class="dsec">اطلاعات خریدار</div>
-      <div class="fgrid">
-        <div class="field full"><label for="ivClientName">نام شرکت یا شخص</label><div class="iwrap"><input id="ivClientName" placeholder="نام مشتری"></div></div>
-        <div class="field"><label for="ivClientPhone">شماره تماس</label><div class="iwrap"><input id="ivClientPhone" inputmode="tel" placeholder="۰۹۱۲۱۲۳۴۵۶۷"></div></div>
-        <div class="field full"><label for="ivClientAddr">آدرس</label><div class="iwrap"><input id="ivClientAddr" placeholder="آدرس کامل خریدار"></div></div>
-      </div>
-      <div class="dsec">اطلاعات فاکتور</div>
-      <div class="fgrid">
-        <div class="field"><label for="ivNum">شماره فاکتور</label><div class="iwrap"><input id="ivNum" placeholder="مثلاً ۱۰۰۱"></div></div>
-        <div class="field"><label for="ivDate">تاریخ (شمسی)</label><div class="iwrap"><input id="ivDate" placeholder="۱۴۰۵/۰۷/۰۱"></div></div>
-      </div>
-      <div class="dsec">اقلام فاکتور</div>
-      <div data-rows></div>
-      <div class="pactions"><button type="button" class="btn ghost sm" data-addrow>${ic('plus')} افزودن ردیف</button></div>
-      <div class="dsec">توضیحات و مالیات</div>
-      <div class="fgrid">
-        <div class="field full"><label for="ivNotes">توضیحات (اختیاری)</label><div class="iwrap"><textarea id="ivNotes" rows="2" placeholder="توضیحات تکمیلی، شرایط پرداخت و..."></textarea></div></div>
-        <div class="field"><label for="ivVat">درصد مالیات بر ارزش‌افزوده</label><div class="iwrap"><input id="ivVat" inputmode="decimal" value="10"><span class="funit">٪</span></div></div>
-      </div>
-    </div>
-    <div class="pactions" style="justify-content:center">
-      <button type="button" class="btn pri" data-print>${ic('printer')} چاپ / ذخیره PDF</button>
-    </div>
-
-    <div data-invoice class="inv-sheet">
-      <div class="inv-head">
-        <div class="inv-title">فاکتور فروش</div>
-        <div class="inv-meta"><span>شماره: <b data-outnum>—</b></span><span>تاریخ: <b data-outdate>—</b></span></div>
-      </div>
-      <div class="inv-parties">
-        <div class="inv-party"><h4>فروشنده</h4>
-          <p data-outissuername>—</p><p data-outissueraddr></p><p data-outissuerphone></p></div>
-        <div class="inv-party"><h4>خریدار</h4>
-          <p data-outclientname>—</p><p data-outclientaddr></p><p data-outclientphone></p></div>
-      </div>
-      <table class="inv-table"><thead><tr><th>#</th><th>شرح کالا / خدمات</th><th>تعداد</th><th>قیمت واحد (تومان)</th><th>جمع (تومان)</th></tr></thead>
-        <tbody data-outrows></tbody>
-      </table>
-      <div class="inv-totals">
-        <div><span>جمع کل اقلام</span><b data-outsub>۰</b></div>
-        <div><span data-outvatlabel>مالیات بر ارزش‌افزوده (۱۰٪)</span><b data-outvat>۰</b></div>
-        <div class="inv-grand"><span>مبلغ نهایی قابل‌پرداخت</span><b data-outgrand>۰</b></div>
-      </div>
-      <p class="inv-notes" data-outnotes hidden></p>
-      <div class="inv-sign"><div><div class="inv-sign-line"></div><span>امضای فروشنده</span></div><div><div class="inv-sign-line"></div><span>مهر</span></div><div><div class="inv-sign-line"></div><span>امضای خریدار</span></div></div>
-      <p class="inv-footer">صدور فاکتور ابزاردان — <span data-outts></span></p>
-    </div>
-  </div></div>`;
-  const rowsBox=$('[data-rows]',root);
-  let rows=[{name:'',qty:'1',price:''},{name:'',qty:'1',price:''}];
-  const ids=['ivIssuerName','ivIssuerPhone','ivIssuerAddr','ivClientName','ivClientPhone','ivClientAddr','ivNum','ivDate','ivNotes','ivVat'];
-  $('#ivDate',root).value=fmtJ(todayJ());
-
-  function buildRows(){
-    rowsBox.innerHTML=rows.map((r,i)=>`<div class="inv-row" data-row="${i}">
-      <div class="field full"><label>شرح کالا/خدمت ${faD(i+1)}</label><div class="iwrap"><input data-f="name" data-i="${i}" value="${esc(r.name)}" placeholder="مثلاً طراحی وب‌سایت"></div></div>
-      <div class="field"><label>تعداد</label><div class="iwrap"><input data-f="qty" data-i="${i}" inputmode="decimal" value="${esc(r.qty)}"></div></div>
-      <div class="field"><label>قیمت واحد</label><div class="iwrap"><input data-f="price" data-i="${i}" inputmode="decimal" value="${esc(r.price)}" placeholder="تومان"></div></div>
-      ${rows.length>1?`<button type="button" class="btn ghost sm inv-rm" data-rm="${i}">${ic('trash-2')}</button>`:''}
-    </div>`).join('');
-    $$('[data-f]',rowsBox).forEach(el=>el.addEventListener('input',()=>{
-      rows[+el.dataset.i][el.dataset.f]=el.value;renderInvoice();
-    }));
-    $$('[data-rm]',rowsBox).forEach(b=>b.addEventListener('click',()=>{
-      rows.splice(+b.dataset.rm,1);buildRows();renderInvoice();
-    }));
-    refreshIcons();
-  }
-  function renderInvoice(){
-    const v={};ids.forEach(id=>v[id]=$('#'+id,root).value);
-    const nowJ=todayJ(),nowD=new Date();
-    $('[data-outts]',root).textContent=`${fmtJ(nowJ)} — ساعت ${faD(pad2(nowD.getHours()))}:${faD(pad2(nowD.getMinutes()))}`;
-    $('[data-outnum]',root).textContent=v.ivNum?faD(v.ivNum):'—';
-    $('[data-outdate]',root).textContent=v.ivDate?faD(v.ivDate):'—';
-    $('[data-outissuername]',root).textContent=v.ivIssuerName||'—';
-    $('[data-outissueraddr]',root).textContent=v.ivIssuerAddr||'';
-    $('[data-outissuerphone]',root).textContent=v.ivIssuerPhone?'تلفن: '+faD(v.ivIssuerPhone):'';
-    $('[data-outclientname]',root).textContent=v.ivClientName||'—';
-    $('[data-outclientaddr]',root).textContent=v.ivClientAddr||'';
-    $('[data-outclientphone]',root).textContent=v.ivClientPhone?'تلفن: '+faD(v.ivClientPhone):'';
-    let sub=0;
-    const rowsHtml=rows.map((r,i)=>{
-      const qty=pnum(r.qty)||0,price=pnum(r.price)||0,line=qty*price;
-      sub+=line;
-      return `<tr><td>${faD(i+1)}</td><td>${esc(r.name)||'—'}</td><td>${fmt(qty,2)}</td><td>${fmt(price,0)}</td><td>${fmt(line,0)}</td></tr>`;
-    }).join('');
-    $('[data-outrows]',root).innerHTML=rowsHtml;
-    const vat=Math.max(0,pnum(v.ivVat)??0);
-    const vatAmt=sub*vat/100,grand=sub+vatAmt;
-    $('[data-outsub]',root).textContent=fmt(sub,0)+' تومان';
-    $('[data-outvatlabel]',root).textContent=`مالیات بر ارزش‌افزوده (${fmt(vat,2)}٪)`;
-    $('[data-outvat]',root).textContent=fmt(vatAmt,0)+' تومان';
-    $('[data-outgrand]',root).textContent=fmt(grand,0)+' تومان';
-    const notesEl=$('[data-outnotes]',root);
-    if(v.ivNotes){notesEl.hidden=false;notesEl.textContent='توضیحات: '+v.ivNotes}else notesEl.hidden=true;
-  }
-  ids.forEach(id=>$('#'+id,root).addEventListener('input',renderInvoice));
-  $('[data-addrow]',root).addEventListener('click',()=>{rows.push({name:'',qty:'1',price:''});buildRows();renderInvoice()});
-  $('[data-print]',root).addEventListener('click',()=>window.print());
-  buildRows();renderInvoice();
-},{g:'اطلاعات فروشنده، خریدار و ردیف‌های کالا یا خدمات را وارد کنید؛ جمع هر ردیف و جمع کل به‌صورت زنده محاسبه می‌شود. درصد مالیات بر ارزش‌افزوده را وارد کنید تا مبلغ آن جدا از جمع کل نشان داده شود. با دکمه «چاپ / ذخیره PDF» می‌توانید فاکتور را مستقیماً چاپ کنید یا با گزینه «ذخیره به‌صورت PDF» در پنجره چاپ مرورگر، فایل PDF بگیرید.',x:'۳ ردیف کالا به جمع ۲٬۰۰۰٬۰۰۰ تومان با مالیات ۱۰٪ ← مبلغ نهایی ۲٬۲۰۰٬۰۰۰ تومان',faq:[['چطور فاکتور را PDF کنم؟','روی «چاپ / ذخیره PDF» بزنید؛ در پنجره چاپ مرورگر، مقصد چاپگر را روی «Save as PDF» یا «ذخیره به‌صورت PDF» بگذارید.'],['اطلاعات فاکتور جایی ذخیره می‌شود؟','خیر؛ همه‌چیز فقط در همین صفحه و در مرورگر شماست و به هیچ سروری ارسال نمی‌شود.']]});
+T('invoice-generator','صدور فاکتور','Invoice Generator','فاکتور فروش استاندارد با ردیف‌های کالا و خدمات، مالیات، مبلغ به حروف و چاپ A4 یا A5','acc','stamp',['فاکتور','صدور فاکتور','invoice','فاکتور فروش','صورتحساب','پیش فاکتور','a4','a5'],lazyTool('invoice'),{g:'اطلاعات فروشنده، خریدار و ردیف‌های کالا یا خدمات را وارد کنید؛ جمع هر ردیف و جمع کل به‌صورت زنده محاسبه می‌شود. درصد مالیات بر ارزش‌افزوده را وارد کنید تا مبلغ آن جدا از جمع کل نشان داده شود. با دکمه «چاپ / ذخیره PDF» می‌توانید فاکتور را مستقیماً چاپ کنید یا با گزینه «ذخیره به‌صورت PDF» در پنجره چاپ مرورگر، فایل PDF بگیرید.',x:'۳ ردیف کالا به جمع ۲٬۰۰۰٬۰۰۰ تومان با مالیات ۱۰٪ ← مبلغ نهایی ۲٬۲۰۰٬۰۰۰ تومان',faq:[['چطور فاکتور را PDF کنم؟','روی «چاپ / ذخیره PDF» بزنید؛ در پنجره چاپ مرورگر، مقصد چاپگر را روی «Save as PDF» یا «ذخیره به‌صورت PDF» بگذارید.'],['اطلاعات فاکتور جایی ذخیره می‌شود؟','خیر؛ همه‌چیز فقط در همین صفحه و در مرورگر شماست و به هیچ سروری ارسال نمی‌شود.']]});
 
 
 
