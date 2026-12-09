@@ -60,6 +60,16 @@ for (const host of ['ipwho.is', 'dns.google', 'open-meteo.com']) {
   ok(`ابزار مربوط به ${host} توضیح حریم خصوصی دارد`, html.includes(host));
 }
 
+console.log('دسته‌بندی‌ها');
+{
+  const catIds = new Set([...html.matchAll(/\{id:'([a-z]+)',name:/g)].map((m) => m[1]));
+  const used = new Set([...html.matchAll(/^T\('[a-z0-9-]+',(?:'(?:[^'\\]|\\.)*',){3}'([a-z]+)'/gm)].map((m) => m[1]));
+  const unknown = [...used].filter((c) => !catIds.has(c));
+  ok('هر ابزار در یک دستهٔ موجود است', unknown.length === 0, unknown.join(', '));
+  const empty = [...catIds].filter((c) => !used.has(c));
+  ok('هیچ دستهٔ خالی نمانده', empty.length === 0, empty.join(', '));
+}
+
 console.log('چانک‌های تنبل');
 {
   const chunkMap = manifest.chunks || {};

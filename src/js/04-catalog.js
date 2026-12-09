@@ -12,8 +12,7 @@ const CATS=[
   {id:'time',name:'زمان و تاریخ',icon:'calendar-days',desc:'تقویم شمسی، ساعت و تبدیل تاریخ'},
   {id:'sec',name:'امنیت',icon:'shield',desc:'رمز، رمزنگاری و تولید داده تصادفی'},
   {id:'fun',name:'سرگرمی',icon:'gamepad-2',desc:'بازی، معما، کوییز و تست‌های سرگرم‌کننده'},
-  {id:'acc',name:'حسابداری',icon:'file-text',desc:'صدور فاکتور و ابزارهای مالی کسب‌وکار'},
-  {id:'fin',name:'مالی و قوانین',icon:'scale',desc:'سنوات، مالیات، دیه، مهریه، کمیسیون و تبدیل رهن'},
+  {id:'fin',name:'مالی و قوانین',icon:'scale',desc:'مالیات، سنوات، دیه و مهریه، کمیسیون، وام و فاکتور'},
   {id:'cmd',name:'دستورات',icon:'terminal',desc:'مرجع دستورات پرکاربرد ویندوز، لینوکس و سیسکو برای متخصصان IT'}
 ];
 const CAT=id=>CATS.find(c=>c.id===id)||CATS[0];
