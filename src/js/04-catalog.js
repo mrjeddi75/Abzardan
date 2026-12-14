@@ -11,6 +11,7 @@ const CATS=[
   {id:'weather',name:'هواشناسی',icon:'cloud-sun',desc:'آب‌وهوای شهرهای ایران و جهان'},
   {id:'time',name:'زمان و تاریخ',icon:'calendar-days',desc:'تقویم شمسی، ساعت و تبدیل تاریخ'},
   {id:'sec',name:'امنیت',icon:'shield',desc:'رمز، رمزنگاری و تولید داده تصادفی'},
+  {id:'quiz',name:'آزمون',icon:'graduation-cap',desc:'تعیین سطح انگلیسی، آی‌کیو، علمی، شخصیت و خلاقیت'},
   {id:'fun',name:'سرگرمی',icon:'gamepad-2',desc:'بازی، معما، کوییز و تست‌های سرگرم‌کننده'},
   {id:'fin',name:'مالی و قوانین',icon:'scale',desc:'مالیات، سنوات، دیه و مهریه، کمیسیون، وام و فاکتور'},
   {id:'cmd',name:'دستورات',icon:'terminal',desc:'مرجع دستورات پرکاربرد ویندوز، لینوکس و سیسکو برای متخصصان IT'}

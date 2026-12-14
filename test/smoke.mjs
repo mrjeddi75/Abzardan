@@ -63,7 +63,7 @@ for (const host of ['ipwho.is', 'dns.google', 'open-meteo.com']) {
 console.log('دسته‌بندی‌ها');
 {
   const catIds = new Set([...html.matchAll(/\{id:'([a-z]+)',name:/g)].map((m) => m[1]));
-  const used = new Set([...html.matchAll(/^T\('[a-z0-9-]+',(?:'(?:[^'\\]|\\.)*',){3}'([a-z]+)'/gm)].map((m) => m[1]));
+  const used = new Set([...html.matchAll(/^T\('[a-z0-9-]+',\s*(?:'(?:[^'\\]|\\.)*',\s*){3}'([a-z]+)'/gm)].map((m) => m[1]));
   const unknown = [...used].filter((c) => !catIds.has(c));
   ok('هر ابزار در یک دستهٔ موجود است', unknown.length === 0, unknown.join(', '));
   const empty = [...catIds].filter((c) => !used.has(c));
