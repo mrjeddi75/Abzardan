@@ -3,7 +3,9 @@
    فقط وقتی کاربر آن ابزار را باز کند دانلود می‌شود. ثبت ابزار در رجیستری
    همچنان در بار اول انجام می‌شود تا در جستجو و دسته‌بندی دیده شود. */
 const LAZY_LOADED={}, LAZY_PENDING={};
+/* نسخه در آدرس، تا کش سرویس‌ورکر چانک کهنه با برنامهٔ تازه قاطی نشود */
 const LAZY_CHUNKS={'image':'assets/js/chunk-image.js','invoice':'assets/js/chunk-invoice.js'};
+const lazyChunkUrl=id=>LAZY_CHUNKS[id]+'?v='+encodeURIComponent(APP_VER);
 function lazyTool(chunk){
   return function(root,t){
     const run=()=>{
@@ -13,7 +15,7 @@ function lazyTool(chunk){
     };
     if(LAZY_LOADED[chunk])return run();
     if(LAZY_PENDING[chunk])return LAZY_PENDING[chunk].then(run);
-    const url=LAZY_CHUNKS[chunk];
+    const url=lazyChunkUrl(chunk);
     if(!url){
       root.innerHTML=`<div class="res err"><div class="res-body">فایل این ابزار پیدا نشد.</div></div>`;
       return;

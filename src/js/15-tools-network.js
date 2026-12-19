@@ -1,9 +1,18 @@
 /* ============================================================
    شبکه
 ============================================================ */
-async function fetchJSON(url,errMsg){
-  try{const r=await fetch(url);if(!r.ok)throw new Error();return await r.json()}
-  catch(e){throw new Error(errMsg)}
+async function fetchJSON(url,errMsg,timeoutMs=12000){
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),timeoutMs);
+  try{
+    const r=await fetch(url,{signal:ctrl.signal});
+    if(!r.ok)throw new Error('http '+r.status);
+    return await r.json();
+  }catch(e){
+    throw new Error(e&&e.name==='AbortError'?'پاسخی نیامد؛ اتصال کند است یا سرویس جواب نمی‌دهد. دوباره تلاش کنید.':errMsg);
+  }finally{
+    clearTimeout(timer);
+  }
 }
 const kvHTML=rows=>`<div class="kv">${rows.map(r=>`<div>${r[0]}</div><div>${r[1]}</div>`).join('')}</div>`;
 

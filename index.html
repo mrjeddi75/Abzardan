@@ -124,7 +124,7 @@ input,select,textarea{font:inherit;color:var(--ink)}
 .bigsearch input{flex:1;border:none;background:none;outline:none;font-size:16px;min-width:0}
 .sresults{position:absolute;top:calc(100% + 8px);inset-inline:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;text-align:start;max-height:380px;overflow-y:auto;z-index:10}
 .sresults:empty{display:none}
-.sitem{display:flex;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;border-bottom:1px solid var(--line)}
+.sitem{display:flex;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
 .sitem:last-child{border-bottom:none}
 .sitem:hover,.sitem.sel{background:var(--acc-soft)}
 .sitem b{font-size:14px;font-weight:600;display:block;line-height:1.5}
@@ -609,12 +609,12 @@ footer{border-top:1px solid var(--line);margin-top:40px;background:var(--card)}
   </div>
 </div>
 
-<div id="soverlay" hidden style="position:fixed;inset:0;z-index:90;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px)">
+<div id="soverlay" hidden role="dialog" aria-modal="true" aria-label="جستجوی ابزار" style="position:fixed;inset:0;z-index:90;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px)">
   <div class="wrap" style="padding-top:70px;max-width:640px">
     <div class="bigsearch" style="margin:0">
       <div class="box">
         <svg class="icon"><use href="#i-search"></use></svg>
-        <input id="gSearch" placeholder="جستجوی ابزار… (فارسی یا انگلیسی)" autocomplete="off">
+        <input id="gSearch" placeholder="جستجوی ابزار… (فارسی یا انگلیسی)" autocomplete="off" aria-label="جستجوی ابزار" aria-controls="gRes" role="combobox" aria-expanded="true" aria-autocomplete="list">
         <button class="iconbtn" id="closeSearch" aria-label="بستن"><svg class="icon"><use href="#i-x"></use></svg></button>
       </div>
       <div class="sresults" id="gRes"></div>
@@ -652,7 +652,7 @@ const $=(s,el=document)=>el.querySelector(s);
 const $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=n=>`<svg class="icon"><use href="#i-${n}"></use></svg>`;
-const APP_VER='8.3.0';
+const APP_VER='8.3.1';
 const store={
   get(k,d){try{const v=localStorage.getItem('abzarak:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('abzarak:'+k,JSON.stringify(v))}catch(e){}}
@@ -1074,7 +1074,9 @@ const toolCard=t=>`<a class="tcard ${isFav(t.id)?'isfav':''}" href="#/t/${t.id}"
    فقط وقتی کاربر آن ابزار را باز کند دانلود می‌شود. ثبت ابزار در رجیستری
    همچنان در بار اول انجام می‌شود تا در جستجو و دسته‌بندی دیده شود. */
 const LAZY_LOADED={}, LAZY_PENDING={};
+/* نسخه در آدرس، تا کش سرویس‌ورکر چانک کهنه با برنامهٔ تازه قاطی نشود */
 const LAZY_CHUNKS={'image':'assets/js/chunk-image.js','invoice':'assets/js/chunk-invoice.js'};
+const lazyChunkUrl=id=>LAZY_CHUNKS[id]+'?v='+encodeURIComponent(APP_VER);
 function lazyTool(chunk){
   return function(root,t){
     const run=()=>{
@@ -1084,7 +1086,7 @@ function lazyTool(chunk){
     };
     if(LAZY_LOADED[chunk])return run();
     if(LAZY_PENDING[chunk])return LAZY_PENDING[chunk].then(run);
-    const url=LAZY_CHUNKS[chunk];
+    const url=lazyChunkUrl(chunk);
     if(!url){
       root.innerHTML=`<div class="res err"><div class="res-body">فایل این ابزار پیدا نشد.</div></div>`;
       return;
@@ -2605,9 +2607,18 @@ T('random-picker','قرعه‌کشی و انتخاب تصادفی','Random Picke
 /* ============================================================
    شبکه
 ============================================================ */
-async function fetchJSON(url,errMsg){
-  try{const r=await fetch(url);if(!r.ok)throw new Error();return await r.json()}
-  catch(e){throw new Error(errMsg)}
+async function fetchJSON(url,errMsg,timeoutMs=12000){
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),timeoutMs);
+  try{
+    const r=await fetch(url,{signal:ctrl.signal});
+    if(!r.ok)throw new Error('http '+r.status);
+    return await r.json();
+  }catch(e){
+    throw new Error(e&&e.name==='AbortError'?'پاسخی نیامد؛ اتصال کند است یا سرویس جواب نمی‌دهد. دوباره تلاش کنید.':errMsg);
+  }finally{
+    clearTimeout(timer);
+  }
 }
 const kvHTML=rows=>`<div class="kv">${rows.map(r=>`<div>${r[0]}</div><div>${r[1]}</div>`).join('')}</div>`;
 
@@ -5389,16 +5400,19 @@ function attachSearch(input,box,onPick){
     return esc(txt.slice(0,i))+'<mark>'+esc(txt.slice(i,i+nn.length))+'</mark>'+esc(txt.slice(i+nn.length));
   };
   let correctedQ=null;
+  if(box){box.setAttribute('role','listbox');box.setAttribute('aria-label','نتایج جستجو')}
   function renderList(){
     if(!box)return;
     const hintQ=correctedQ;
     const hint=hintQ?`<div class="shint">نتایج برای «${esc(hintQ)}» (تبدیل خودکار صفحه‌کلید)</div>`:'';
-    box.innerHTML=cur.length?hint+cur.map((t,i)=>`<div class="sitem ${i===sel?'sel':''}" data-go="${t.id}">
+    box.innerHTML=cur.length?hint+cur.map((t,i)=>`<a class="sitem ${i===sel?'sel':''}" href="#/t/${t.id}" data-go="${t.id}" role="option" aria-selected="${i===sel}">
       <span class="ticon" style="width:32px;height:32px">${ic(t.icon)}</span>
       <div style="min-width:0"><b>${hintQ?esc(t.title):hl(t.title,input.value)}</b><small>${CAT(t.cat).name} — ${esc(t.en)}</small></div>
-      <span class="go">باز کردن ${ic('chevron-left')}</span></div>`).join('')
+      <span class="go">باز کردن ${ic('chevron-left')}</span></a>`).join('')
       :(input.value.trim()?'<div class="snone">ابزاری با این عبارت پیدا نشد. کلمه دیگری امتحان کنید.</div>':'');
-    $$('[data-go]',box).forEach(el=>el.addEventListener('mousedown',e=>{
+    $$('[data-go]',box).forEach(el=>el.addEventListener('click',e=>{
+      // کلیک با Ctrl/Meta یا کلیک میانی را به خود لینک بسپار
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.button===1)return;
       e.preventDefault();
       input.value='';box.innerHTML='';
       if(onPick)onPick();
@@ -5669,12 +5683,28 @@ function buildMenus(){
 }
 function openDrawer(){$('#drawer').classList.add('open');$('#drawer').setAttribute('aria-hidden','false')}
 function closeDrawer(){$('#drawer').classList.remove('open');$('#drawer').setAttribute('aria-hidden','true')}
+let searchOpener=null;
 function openSearch(){
+  searchOpener=document.activeElement;
   $('#soverlay').hidden=false;
   $('#gSearch').value='';$('#gRes').innerHTML='';
   setTimeout(()=>$('#gSearch').focus(),30);
 }
-function closeSearch(){$('#soverlay').hidden=true}
+function closeSearch(){
+  $('#soverlay').hidden=true;
+  if(searchOpener&&searchOpener.focus){try{searchOpener.focus()}catch(e){}}
+  searchOpener=null;
+}
+/* فوکوس داخل پنجرهٔ جستجو می‌ماند */
+function trapSearchFocus(e){
+  if(e.key!=='Tab')return;
+  const box=$('#soverlay');if(!box||box.hidden)return;
+  const items=[...box.querySelectorAll('a[href],button,input,select,textarea')].filter(el=>!el.disabled&&el.offsetParent!==null);
+  if(!items.length)return;
+  const first=items[0],last=items[items.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+}
 function initChrome(){
   const saved=store.get('theme',null);
   document.documentElement.dataset.theme=saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
@@ -5699,6 +5729,7 @@ function initChrome(){
   $('#openSearch').addEventListener('click',openSearch);
   $('#closeSearch').addEventListener('click',closeSearch);
   $('#soverlay').addEventListener('click',e=>{if(e.target.id==='soverlay')closeSearch()});
+  $('#soverlay').addEventListener('keydown',trapSearchFocus);
   attachSearch($('#gSearch'),$('#gRes'),closeSearch);
   document.addEventListener('keydown',e=>{
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}

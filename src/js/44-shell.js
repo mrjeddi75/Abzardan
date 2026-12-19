@@ -35,12 +35,28 @@ function buildMenus(){
 }
 function openDrawer(){$('#drawer').classList.add('open');$('#drawer').setAttribute('aria-hidden','false')}
 function closeDrawer(){$('#drawer').classList.remove('open');$('#drawer').setAttribute('aria-hidden','true')}
+let searchOpener=null;
 function openSearch(){
+  searchOpener=document.activeElement;
   $('#soverlay').hidden=false;
   $('#gSearch').value='';$('#gRes').innerHTML='';
   setTimeout(()=>$('#gSearch').focus(),30);
 }
-function closeSearch(){$('#soverlay').hidden=true}
+function closeSearch(){
+  $('#soverlay').hidden=true;
+  if(searchOpener&&searchOpener.focus){try{searchOpener.focus()}catch(e){}}
+  searchOpener=null;
+}
+/* فوکوس داخل پنجرهٔ جستجو می‌ماند */
+function trapSearchFocus(e){
+  if(e.key!=='Tab')return;
+  const box=$('#soverlay');if(!box||box.hidden)return;
+  const items=[...box.querySelectorAll('a[href],button,input,select,textarea')].filter(el=>!el.disabled&&el.offsetParent!==null);
+  if(!items.length)return;
+  const first=items[0],last=items[items.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+}
 function initChrome(){
   const saved=store.get('theme',null);
   document.documentElement.dataset.theme=saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
@@ -65,6 +81,7 @@ function initChrome(){
   $('#openSearch').addEventListener('click',openSearch);
   $('#closeSearch').addEventListener('click',closeSearch);
   $('#soverlay').addEventListener('click',e=>{if(e.target.id==='soverlay')closeSearch()});
+  $('#soverlay').addEventListener('keydown',trapSearchFocus);
   attachSearch($('#gSearch'),$('#gRes'),closeSearch);
   document.addEventListener('keydown',e=>{
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}

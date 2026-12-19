@@ -40,16 +40,19 @@ function attachSearch(input,box,onPick){
     return esc(txt.slice(0,i))+'<mark>'+esc(txt.slice(i,i+nn.length))+'</mark>'+esc(txt.slice(i+nn.length));
   };
   let correctedQ=null;
+  if(box){box.setAttribute('role','listbox');box.setAttribute('aria-label','نتایج جستجو')}
   function renderList(){
     if(!box)return;
     const hintQ=correctedQ;
     const hint=hintQ?`<div class="shint">نتایج برای «${esc(hintQ)}» (تبدیل خودکار صفحه‌کلید)</div>`:'';
-    box.innerHTML=cur.length?hint+cur.map((t,i)=>`<div class="sitem ${i===sel?'sel':''}" data-go="${t.id}">
+    box.innerHTML=cur.length?hint+cur.map((t,i)=>`<a class="sitem ${i===sel?'sel':''}" href="#/t/${t.id}" data-go="${t.id}" role="option" aria-selected="${i===sel}">
       <span class="ticon" style="width:32px;height:32px">${ic(t.icon)}</span>
       <div style="min-width:0"><b>${hintQ?esc(t.title):hl(t.title,input.value)}</b><small>${CAT(t.cat).name} — ${esc(t.en)}</small></div>
-      <span class="go">باز کردن ${ic('chevron-left')}</span></div>`).join('')
+      <span class="go">باز کردن ${ic('chevron-left')}</span></a>`).join('')
       :(input.value.trim()?'<div class="snone">ابزاری با این عبارت پیدا نشد. کلمه دیگری امتحان کنید.</div>':'');
-    $$('[data-go]',box).forEach(el=>el.addEventListener('mousedown',e=>{
+    $$('[data-go]',box).forEach(el=>el.addEventListener('click',e=>{
+      // کلیک با Ctrl/Meta یا کلیک میانی را به خود لینک بسپار
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.button===1)return;
       e.preventDefault();
       input.value='';box.innerHTML='';
       if(onPick)onPick();

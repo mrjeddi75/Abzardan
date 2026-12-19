@@ -84,12 +84,12 @@
   </div>
 </div>
 
-<div id="soverlay" hidden style="position:fixed;inset:0;z-index:90;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px)">
+<div id="soverlay" hidden role="dialog" aria-modal="true" aria-label="جستجوی ابزار" style="position:fixed;inset:0;z-index:90;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px)">
   <div class="wrap" style="padding-top:70px;max-width:640px">
     <div class="bigsearch" style="margin:0">
       <div class="box">
         <svg class="icon"><use href="#i-search"></use></svg>
-        <input id="gSearch" placeholder="جستجوی ابزار… (فارسی یا انگلیسی)" autocomplete="off">
+        <input id="gSearch" placeholder="جستجوی ابزار… (فارسی یا انگلیسی)" autocomplete="off" aria-label="جستجوی ابزار" aria-controls="gRes" role="combobox" aria-expanded="true" aria-autocomplete="list">
         <button class="iconbtn" id="closeSearch" aria-label="بستن"><svg class="icon"><use href="#i-x"></use></svg></button>
       </div>
       <div class="sresults" id="gRes"></div>

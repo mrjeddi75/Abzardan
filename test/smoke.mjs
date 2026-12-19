@@ -100,6 +100,15 @@ console.log('آیکن‌ها');
   ok('همه آیکن‌های ارجاع‌داده‌شده در sprite تعریف شده‌اند', missing.length === 0, missing.join(', '));
 }
 
+console.log('فایل‌های ایستا');
+{
+  const notFound = read('404.html');
+  ok('صفحهٔ ۴۰۴ وجود دارد و به خانه لینک می‌دهد', notFound.includes('ابزاردان') && notFound.includes('۴۰۴'));
+  const sitemap = read('sitemap.xml');
+  ok('sitemap.xml معتبر و شامل دامنه است', sitemap.includes('<urlset') && sitemap.includes('mrjeddi75.github.io/Abzardan'));
+  ok('robots.txt به sitemap اشاره می‌کند', read('robots.txt').includes('Sitemap:'));
+}
+
 console.log('آدرس سرویس‌ها');
 for (const url of ['https://ipwho.is/', 'https://dns.google/resolve', 'https://api.open-meteo.com/v1/forecast', 'https://geocoding-api.open-meteo.com/v1/search']) {
   ok(`فراخوانی ${url} سالم است`, html.includes(url));
