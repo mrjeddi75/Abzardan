@@ -29,7 +29,6 @@ function homePage(){
   <section class="hero">
     <div class="wrap">
       <h1>ابزارهای آنلاین رایگان، <em>سریع</em> و کاربردی</h1>
-      <p>بیش از ${faD(REGISTRY.length)} ابزار برای محاسبه، تبدیل، برنامه‌نویسی، شبکه، متن، طراحی و کارهای روزمره؛ بدون نیاز به نصب نرم‌افزار.</p>
       <div class="bigsearch">
         <div class="box"><svg class="icon"><use href="#i-search"></use></svg><input id="heroSearch" placeholder="چه ابزاری می‌خواهید؟" autocomplete="off" aria-label="جستجوی ابزار"></div>
         <div class="sresults" id="heroRes"></div>
@@ -47,12 +46,6 @@ function homePage(){
         </div>
       </div>
     </section>
-    <section style="padding-top:0"><div class="statsbar">
-      <div class="stat"><b>${faD(REGISTRY.length)}</b><span>ابزار فعال</span></div>
-      <div class="stat"><b>${faD(CATS.length)}</b><span>دسته‌بندی</span></div>
-      <div class="stat"><b>${faD(POPULAR.length)}</b><span>ابزار محبوب</span></div>
-      <div class="stat"><b>${faD(APP_VER.split('.').join('٫'))}</b><span>نسخه سیستم</span></div>
-    </div></section>
     <section style="padding-top:6px">
       <div class="sec-head"><h2>دسته‌بندی‌ها</h2><a class="lnk" href="#/c/conv">همه تبدیل‌ها ${ic('chevron-left')}</a></div>
       <div class="catgrid">${CATS.map(c=>`<a class="catcard" href="#/c/${c.id}"><span class="ticon">${ic(c.icon)}</span><div><b>${c.name}</b><small>${c.desc}</small></div><span class="cnt">${faD(REGISTRY.filter(t=>t.cat===c.id).length)}</span></a>`).join('')}</div>
@@ -63,6 +56,15 @@ function homePage(){
     </section>
     ${recents.length?`<section><div class="sec-head"><h2>اخیراً استفاده‌شده</h2></div><div class="tgrid">${recents.map(toolCard).join('')}</div></section>`:''}
     ${favs.length?`<section><div class="sec-head"><h2>علاقه‌مندی‌های شما</h2><a class="lnk" href="#/f">مشاهده همه ${ic('chevron-left')}</a></div><div class="tgrid">${favs.map(toolCard).join('')}</div></section>`:''}
+    <section class="home-about">
+      <p>بیش از ${faD(REGISTRY.length)} ابزار برای محاسبه، تبدیل، برنامه‌نویسی، شبکه، متن، طراحی و کارهای روزمره؛ بدون نیاز به نصب نرم‌افزار.</p>
+      <div class="statsbar">
+        <div class="stat"><b>${faD(REGISTRY.length)}</b><span>ابزار فعال</span></div>
+        <div class="stat"><b>${faD(CATS.length)}</b><span>دسته‌بندی</span></div>
+        <div class="stat"><b>${faD(POPULAR.length)}</b><span>ابزار محبوب</span></div>
+        <div class="stat"><b>${faD(APP_VER.split('.').join('٫'))}</b><span>نسخه سیستم</span></div>
+      </div>
+    </section>
   </div></div>`;
   attachSearch($('#heroSearch'),$('#heroRes'));
   $$('[data-q]',$('#view')).forEach(c=>c.addEventListener('click',()=>{
