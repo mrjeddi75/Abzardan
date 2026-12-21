@@ -1,6 +1,12 @@
 /* ==================== موتور آزمون ==================== */
 /* هر آزمون با quizMount({questions, note, result}) ساخته می‌شود؛
    پاسخ‌ها به‌صورت فهرست شماره گزینه‌ها در answers ذخیره می‌شوند. */
+function quizKey(questions,answers){
+  return `<ol class="quiz-keylist">${questions.map((q,i)=>{
+    const ok=answers[i]===q.a;
+    return `<li class="${ok?'ok':'bad'}"><b>${ok?'✓':'✗'}</b> ${esc(q.q)}<br><small>پاسخ درست: <b>${esc(q.opts[q.a])}</b>${ok?'':` — پاسخ شما: ${esc(q.opts[answers[i]])}`}</small></li>`;
+  }).join('')}</ol>`;
+}
 function quizMount(cfg){
   return function(root,t){
     let idx=0, answers=new Array(cfg.questions.length).fill(null), finished=false;
@@ -38,9 +44,9 @@ function quizMount(cfg){
         </div>
         <div class="quiz-meta"><span>سؤال ${faD(idx+1)} از ${faD(total)}</span><button type="button" class="btn ghost sm" data-quit>${ic('x')} پایان</button></div>
       </div>
-      <h2 class="quiz-q">${esc(q.q)}</h2>
+      <h2 class="quiz-q" tabindex="-1">${esc(q.q)}</h2>
       <div class="quiz-opts" role="group" aria-label="گزینه‌ها">
-        ${q.opts.map((o,i)=>`<button type="button" class="quiz-opt ${answers[idx]===i?'sel':''}" data-opt="${i}">
+        ${q.opts.map((o,i)=>`<button type="button" class="quiz-opt ${answers[idx]===i?'sel':''}" data-opt="${i}" aria-pressed="${answers[idx]===i}">
           <span class="quiz-key">${faD(i+1)}</span><span>${esc(o)}</span></button>`).join('')}
       </div>
       <div class="quiz-actions">
@@ -51,11 +57,12 @@ function quizMount(cfg){
       const prev=$('[data-prev]',stage);if(prev)prev.addEventListener('click',()=>{idx--;paint()});
       $('[data-quit]',stage).addEventListener('click',()=>{if(confirm('آزمون را نیمه‌کاره رها کنید؟')){intro()}});
       refreshIcons();
+      setTimeout(()=>{const h=$('.quiz-q',stage);if(h)try{h.focus({preventScroll:true})}catch(e){}},40);
     }
 
     function pick(i){
       answers[idx]=i;
-      $$('[data-opt]',stage).forEach(b=>b.classList.toggle('sel',+b.dataset.opt===i));
+      $$('[data-opt]',stage).forEach(b=>{const on=+b.dataset.opt===i;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))});
       setTimeout(()=>{
         if(idx<total-1){idx++;paint()}
         else finish();
@@ -75,13 +82,16 @@ function quizMount(cfg){
         <div class="quiz-score">${r.score}</div>
         <p class="quiz-lead">${r.summary||''}</p>
         ${r.detail||''}
+        ${cfg.key?`<details class="faq quiz-keybox"><summary>پاسخنامه</summary>${cfg.key(answers)}</details>`:''}
         <p class="quiz-note">${esc(cfg.note||'')}</p>
         <div class="quiz-actions" style="justify-content:center">
           <button type="button" class="btn ghost sm" data-copy>${ic('copy')} کپی نتیجه</button>
+          <button type="button" class="btn ghost sm" data-share>${ic('share-2')} همرسانی</button>
           <button type="button" class="btn pri sm" data-again>${ic('refresh-cw')} آزمون دوباره</button>
         </div>
       </div>`;
       $('[data-copy]',stage).addEventListener('click',()=>copyText(r.copy||r.title));
+      $('[data-share]',stage).addEventListener('click',()=>shareText(r.copy||r.title));
       $('[data-again]',stage).addEventListener('click',intro);
       refreshIcons();
       root.scrollIntoView({block:'start'});

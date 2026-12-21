@@ -70,6 +70,38 @@ console.log('دسته‌بندی‌ها');
   ok('هیچ دستهٔ خالی نمانده', empty.length === 0, empty.join(', '));
 }
 
+console.log('آزمون‌ها');
+{
+  const quizTools = {
+    'english-level': 25,
+    'iq-test': 20,
+    'science-quiz': 20,
+    'personality-quiz-advanced': 20,
+    'creativity-test': 15
+  };
+  const bankNames = {
+    'english-level': 'ENGLISH_Q',
+    'iq-test': 'IQ_Q',
+    'science-quiz': 'SCIENCE_Q',
+    'personality-quiz-advanced': 'PERSONALITY_Q',
+    'creativity-test': 'CREATIVITY_Q'
+  };
+  const toFa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  const inQuizCat = [...html.matchAll(/^T\('([a-z0-9-]+)',\s*(?:'(?:[^'\\]|\\.)*',\s*){3}'quiz'/gm)].map((m) => m[1]);
+  ok('دستهٔ آزمون در کاتالوگ هست', /\{id:'quiz',name:'آزمون',/.test(html));
+  ok('پنج آزمون در دستهٔ آزمون ثبت شده‌اند', inQuizCat.length === 5 && Object.keys(quizTools).every((id) => inQuizCat.includes(id)), inQuizCat.join(', '));
+  ok('آزمون شخصیت موجود در سرگرمی دست‌نخورده مانده', tools.includes('personality-quiz'));
+  for (const [id, count] of Object.entries(quizTools)) {
+    const line = html.split('\n').find((l) => l.trimStart().startsWith(`T('${id}'`)) || '';
+    ok(`${id}: تعداد ${count} سؤال در متن ابزار اعلام شده`, line.includes(toFa(count)));
+    const bank = html.match(new RegExp(`const ${bankNames[id]}\\s*=\\s*\\[([\\s\\S]*?)\\n\\];`));
+    const found = bank ? (bank[1].match(/\{ q:/g) || []).length : 0;
+    ok(`بانک ${id} دقیقاً ${count} سؤال دارد`, found === count, `یافت شد: ${found}`);
+  }
+  ok('پاسخنامه پس از نتیجه در موتور آزمون هست', html.includes('quizKey(') && html.includes('quiz-keybox'));
+  ok('همرسانی نتیجه در موتور آزمون هست', html.includes('data-share'));
+}
+
 console.log('چانک‌های تنبل');
 {
   const chunkMap = manifest.chunks || {};

@@ -23,7 +23,8 @@ T('english-level', 'تعیین سطح انگلیسی', 'English Placement Test',
           <tr><td>۱۲ تا ۱۷</td><td>B1 — متوسط</td></tr>
           <tr><td>۱۸ تا ۲۲</td><td>B2 — بالاتر از متوسط</td></tr>
           <tr><td>۲۳ تا ۲۵</td><td>C1 — پیشرفته</td></tr></tbody></table>`,
-        copy: `تعیین سطح انگلیسی ابزاردان: ${band[0]} (${band[1]}) — ${correct} از ${ENGLISH_Q.length}`
+        copy: `تعیین سطح انگلیسی ابزاردان: ${band[0]} (${band[1]}) — ${correct} از ${ENGLISH_Q.length}`,
+        key: (answers) => quizKey(ENGLISH_Q, answers)
       };
     }
   })(root, t);
@@ -43,7 +44,8 @@ T('iq-test', 'آزمون آی‌کیو (نمونه)', 'IQ Sample Test', 'آزم�
         title: `نتیجهٔ نمونه: ${band}`,
         score: `<b>${faD(correct)}</b> از ${faD(IQ_Q.length)}<br><span class="quiz-sub">${faD(pct)}٪</span>`,
         summary: 'آزمون‌های هوش واقعی با نمونهٔ بزرگ و نرم‌افزاری استاندارد سنجیده می‌شوند؛ این نتیجه فقط برای سرگرمی و تمرین است.',
-        copy: `آزمون آی‌کیو نمونهٔ ابزاردان: ${correct} از ${IQ_Q.length}`
+        copy: `آزمون آی‌کیو نمونهٔ ابزاردان: ${correct} از ${IQ_Q.length}`,
+        key: (answers) => quizKey(IQ_Q, answers)
       };
     }
   })(root, t);
@@ -63,7 +65,8 @@ T('science-quiz', 'آزمون علمی', 'Science Quiz', '۲۰ سؤال ریاض
         title: `نتیجه: ${grade}`,
         score: `<b>${faD(correct)}</b> از ${faD(SCIENCE_Q.length)}<br><span class="quiz-sub">${faD(pct)}٪</span>`,
         summary: 'برای مرور، سؤال‌هایی که اشتباه زدید را دوباره بخوانید و همان مبحث را از کتاب درسی مرور کنید.',
-        copy: `آزمون علمی ابزاردان: ${correct} از ${SCIENCE_Q.length} (${pct}٪)`
+        copy: `آزمون علمی ابزاردان: ${correct} از ${SCIENCE_Q.length} (${pct}٪)`,
+        key: (answers) => quizKey(SCIENCE_Q, answers)
       };
     }
   })(root, t);
@@ -120,7 +123,12 @@ T('creativity-test', 'آزمون خلاقیت', 'Creativity Test', '۱۵ موق�
         title: `نتیجه: ${band}`,
         score: `<b>${faD(score)}</b> از ${faD(max)}<br><span class="quiz-sub">${faD(pct)}٪</span>`,
         summary: 'خلاقیت در عمل با تمرین واگرا رشد می‌کند؛ برای هر موقعیت، سه راه غیرمعمول بنویسید و یکی را اجرا کنید.',
-        copy: `آزمون خلاقیت ابزاردان: ${score} از ${max} (${pct}٪)`
+        copy: `آزمون خلاقیت ابزاردان: ${score} از ${max} (${pct}٪)`,
+        key: (answers) => `<ol class="quiz-keylist">${CREATIVITY_Q.map((x,i)=>{
+          const chosen=x.opts[answers[i]][1];
+          const best=x.opts.reduce((m,o)=>o[1]>m[1]?o:m,x.opts[0]);
+          return `<li class="${chosen===best[1]?'ok':''}">${esc(x.q)}<br><small>امتیاز پاسخ شما: <b>${faD(chosen)}</b> از ۲ — تازه‌ترین گزینه: ${esc(best[0])}</small></li>`;
+        }).join('')}</ol>`
       };
     }
   })(root, t);

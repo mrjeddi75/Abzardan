@@ -577,6 +577,12 @@ footer{border-top:1px solid var(--line);margin-top:40px;background:var(--card)}
   .fcol a{padding:10px 0}
   .cal td{height:var(--tap)}
 }
+.quiz-q:focus{outline:none}
+.quiz-keybox{margin-top:14px;text-align:start}
+.quiz-keylist{margin:0;padding:0 16px 14px 16px;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.9;color:var(--ink)}
+.quiz-keylist li b{color:var(--acc)}
+.quiz-keylist li.bad b{color:var(--err)}
+.quiz-keylist small{display:block;color:var(--muted);font-size:12px}
 
 </style>
 </head>
@@ -669,7 +675,7 @@ const $=(s,el=document)=>el.querySelector(s);
 const $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=n=>`<svg class="icon"><use href="#i-${n}"></use></svg>`;
-const APP_VER='8.3.3';
+const APP_VER='8.3.4';
 const store={
   get(k,d){try{const v=localStorage.getItem('abzarak:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('abzarak:'+k,JSON.stringify(v))}catch(e){}}
@@ -5025,6 +5031,12 @@ T('cisco-commands','دستورات پرکاربرد سیسکو','Cisco IOS Comma
 /* ==================== موتور آزمون ==================== */
 /* هر آزمون با quizMount({questions, note, result}) ساخته می‌شود؛
    پاسخ‌ها به‌صورت فهرست شماره گزینه‌ها در answers ذخیره می‌شوند. */
+function quizKey(questions,answers){
+  return `<ol class="quiz-keylist">${questions.map((q,i)=>{
+    const ok=answers[i]===q.a;
+    return `<li class="${ok?'ok':'bad'}"><b>${ok?'✓':'✗'}</b> ${esc(q.q)}<br><small>پاسخ درست: <b>${esc(q.opts[q.a])}</b>${ok?'':` — پاسخ شما: ${esc(q.opts[answers[i]])}`}</small></li>`;
+  }).join('')}</ol>`;
+}
 function quizMount(cfg){
   return function(root,t){
     let idx=0, answers=new Array(cfg.questions.length).fill(null), finished=false;
@@ -5062,9 +5074,9 @@ function quizMount(cfg){
         </div>
         <div class="quiz-meta"><span>سؤال ${faD(idx+1)} از ${faD(total)}</span><button type="button" class="btn ghost sm" data-quit>${ic('x')} پایان</button></div>
       </div>
-      <h2 class="quiz-q">${esc(q.q)}</h2>
+      <h2 class="quiz-q" tabindex="-1">${esc(q.q)}</h2>
       <div class="quiz-opts" role="group" aria-label="گزینه‌ها">
-        ${q.opts.map((o,i)=>`<button type="button" class="quiz-opt ${answers[idx]===i?'sel':''}" data-opt="${i}">
+        ${q.opts.map((o,i)=>`<button type="button" class="quiz-opt ${answers[idx]===i?'sel':''}" data-opt="${i}" aria-pressed="${answers[idx]===i}">
           <span class="quiz-key">${faD(i+1)}</span><span>${esc(o)}</span></button>`).join('')}
       </div>
       <div class="quiz-actions">
@@ -5075,11 +5087,12 @@ function quizMount(cfg){
       const prev=$('[data-prev]',stage);if(prev)prev.addEventListener('click',()=>{idx--;paint()});
       $('[data-quit]',stage).addEventListener('click',()=>{if(confirm('آزمون را نیمه‌کاره رها کنید؟')){intro()}});
       refreshIcons();
+      setTimeout(()=>{const h=$('.quiz-q',stage);if(h)try{h.focus({preventScroll:true})}catch(e){}},40);
     }
 
     function pick(i){
       answers[idx]=i;
-      $$('[data-opt]',stage).forEach(b=>b.classList.toggle('sel',+b.dataset.opt===i));
+      $$('[data-opt]',stage).forEach(b=>{const on=+b.dataset.opt===i;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))});
       setTimeout(()=>{
         if(idx<total-1){idx++;paint()}
         else finish();
@@ -5099,13 +5112,16 @@ function quizMount(cfg){
         <div class="quiz-score">${r.score}</div>
         <p class="quiz-lead">${r.summary||''}</p>
         ${r.detail||''}
+        ${cfg.key?`<details class="faq quiz-keybox"><summary>پاسخنامه</summary>${cfg.key(answers)}</details>`:''}
         <p class="quiz-note">${esc(cfg.note||'')}</p>
         <div class="quiz-actions" style="justify-content:center">
           <button type="button" class="btn ghost sm" data-copy>${ic('copy')} کپی نتیجه</button>
+          <button type="button" class="btn ghost sm" data-share>${ic('share-2')} همرسانی</button>
           <button type="button" class="btn pri sm" data-again>${ic('refresh-cw')} آزمون دوباره</button>
         </div>
       </div>`;
       $('[data-copy]',stage).addEventListener('click',()=>copyText(r.copy||r.title));
+      $('[data-share]',stage).addEventListener('click',()=>shareText(r.copy||r.title));
       $('[data-again]',stage).addEventListener('click',intro);
       refreshIcons();
       root.scrollIntoView({block:'start'});
@@ -5268,7 +5284,8 @@ T('english-level', 'تعیین سطح انگلیسی', 'English Placement Test',
           <tr><td>۱۲ تا ۱۷</td><td>B1 — متوسط</td></tr>
           <tr><td>۱۸ تا ۲۲</td><td>B2 — بالاتر از متوسط</td></tr>
           <tr><td>۲۳ تا ۲۵</td><td>C1 — پیشرفته</td></tr></tbody></table>`,
-        copy: `تعیین سطح انگلیسی ابزاردان: ${band[0]} (${band[1]}) — ${correct} از ${ENGLISH_Q.length}`
+        copy: `تعیین سطح انگلیسی ابزاردان: ${band[0]} (${band[1]}) — ${correct} از ${ENGLISH_Q.length}`,
+        key: (answers) => quizKey(ENGLISH_Q, answers)
       };
     }
   })(root, t);
@@ -5288,7 +5305,8 @@ T('iq-test', 'آزمون آی‌کیو (نمونه)', 'IQ Sample Test', 'آزم�
         title: `نتیجهٔ نمونه: ${band}`,
         score: `<b>${faD(correct)}</b> از ${faD(IQ_Q.length)}<br><span class="quiz-sub">${faD(pct)}٪</span>`,
         summary: 'آزمون‌های هوش واقعی با نمونهٔ بزرگ و نرم‌افزاری استاندارد سنجیده می‌شوند؛ این نتیجه فقط برای سرگرمی و تمرین است.',
-        copy: `آزمون آی‌کیو نمونهٔ ابزاردان: ${correct} از ${IQ_Q.length}`
+        copy: `آزمون آی‌کیو نمونهٔ ابزاردان: ${correct} از ${IQ_Q.length}`,
+        key: (answers) => quizKey(IQ_Q, answers)
       };
     }
   })(root, t);
@@ -5308,7 +5326,8 @@ T('science-quiz', 'آزمون علمی', 'Science Quiz', '۲۰ سؤال ریاض
         title: `نتیجه: ${grade}`,
         score: `<b>${faD(correct)}</b> از ${faD(SCIENCE_Q.length)}<br><span class="quiz-sub">${faD(pct)}٪</span>`,
         summary: 'برای مرور، سؤال‌هایی که اشتباه زدید را دوباره بخوانید و همان مبحث را از کتاب درسی مرور کنید.',
-        copy: `آزمون علمی ابزاردان: ${correct} از ${SCIENCE_Q.length} (${pct}٪)`
+        copy: `آزمون علمی ابزاردان: ${correct} از ${SCIENCE_Q.length} (${pct}٪)`,
+        key: (answers) => quizKey(SCIENCE_Q, answers)
       };
     }
   })(root, t);
@@ -5365,7 +5384,12 @@ T('creativity-test', 'آزمون خلاقیت', 'Creativity Test', '۱۵ موق�
         title: `نتیجه: ${band}`,
         score: `<b>${faD(score)}</b> از ${faD(max)}<br><span class="quiz-sub">${faD(pct)}٪</span>`,
         summary: 'خلاقیت در عمل با تمرین واگرا رشد می‌کند؛ برای هر موقعیت، سه راه غیرمعمول بنویسید و یکی را اجرا کنید.',
-        copy: `آزمون خلاقیت ابزاردان: ${score} از ${max} (${pct}٪)`
+        copy: `آزمون خلاقیت ابزاردان: ${score} از ${max} (${pct}٪)`,
+        key: (answers) => `<ol class="quiz-keylist">${CREATIVITY_Q.map((x,i)=>{
+          const chosen=x.opts[answers[i]][1];
+          const best=x.opts.reduce((m,o)=>o[1]>m[1]?o:m,x.opts[0]);
+          return `<li class="${chosen===best[1]?'ok':''}">${esc(x.q)}<br><small>امتیاز پاسخ شما: <b>${faD(chosen)}</b> از ۲ — تازه‌ترین گزینه: ${esc(best[0])}</small></li>`;
+        }).join('')}</ol>`
       };
     }
   })(root, t);

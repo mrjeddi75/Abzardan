@@ -533,3 +533,9 @@ footer{border-top:1px solid var(--line);margin-top:40px;background:var(--card)}
   .fcol a{padding:10px 0}
   .cal td{height:var(--tap)}
 }
+.quiz-q:focus{outline:none}
+.quiz-keybox{margin-top:14px;text-align:start}
+.quiz-keylist{margin:0;padding:0 16px 14px 16px;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.9;color:var(--ink)}
+.quiz-keylist li b{color:var(--acc)}
+.quiz-keylist li.bad b{color:var(--err)}
+.quiz-keylist small{display:block;color:var(--muted);font-size:12px}
