@@ -676,7 +676,7 @@ const $=(s,el=document)=>el.querySelector(s);
 const $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=n=>`<svg class="icon"><use href="#i-${n}"></use></svg>`;
-const APP_VER='8.4.0';
+const APP_VER='8.4.1';
 const store={
   get(k,d){try{const v=localStorage.getItem('abzarak:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('abzarak:'+k,JSON.stringify(v))}catch(e){}}
@@ -2946,10 +2946,12 @@ T('weather','هواشناسی','Weather','آب‌وهوای لحظه‌ای و �
 /* ============================================================
    زمان و تاریخ
 ============================================================ */
-T('jalali-calendar','تقویم شمسی','Jalali Calendar','تقویم ماهانه شمسی با روزهای هفته، جمعه‌ها و مناسبت‌ها','time','calendar-days',['تقویم','شمسی','calendar','ماه'],function(root,t){
-  const HOLIDAY={'1/1':'نوروز','1/2':'عید نوروز','1/3':'عید نوروز','1/4':'عید نوروز','1/12':'روز جمهوری اسلامی','1/13':'روز طبیعت','3/14':'رحلت امام خمینی','3/15':'قیام ۱۵ خرداد','11/22':'پیروزی انقلاب','12/29':'ملی‌شدن صنعت نفت'};
+/* تعطیلات رسمی ثابت (ماه/روز شمسی) و تعطیلات قمری برای سال‌های ثبت‌شده — مشترک بین تقویم و روزهای کاری */
+const HOLIDAY={'1/1':'نوروز','1/2':'عید نوروز','1/3':'عید نوروز','1/4':'عید نوروز','1/12':'روز جمهوری اسلامی','1/13':'روز طبیعت','3/14':'رحلت امام خمینی','3/15':'قیام ۱۵ خرداد','11/22':'پیروزی انقلاب','12/29':'ملی‌شدن صنعت نفت'};
   /* مناسبت‌های قمری تعطیل رسمی — طبق تقویم رسمی کشور؛ فقط برای سال‌های ثبت‌شده */
-  const LUNAR={1405:{'1/1':'عید فطر','1/2':'تعطیل عید فطر','3/6':'عید قربان','3/14':'عید غدیر و رحلت امام','4/3':'تاسوعا','4/4':'عاشورا','5/13':'اربعین','5/21':'رحلت پیامبر','5/22':'شهادت امام رضا','5/30':'شهادت امام عسکری','6/8':'میلاد پیامبر','8/22':'شهادت حضرت زهرا','10/2':'ولادت امام علی','10/16':'مبعث','11/4':'نیمه شعبان','12/9':'شهادت امام علی','12/19':'عید فطر','12/20':'تعطیل عید فطر'}};
+const LUNAR={1405:{'1/1':'عید فطر','1/2':'تعطیل عید فطر','3/6':'عید قربان','3/14':'عید غدیر و رحلت امام','4/3':'تاسوعا','4/4':'عاشورا','5/13':'اربعین','5/21':'رحلت پیامبر','5/22':'شهادت امام رضا','5/30':'شهادت امام عسکری','6/8':'میلاد پیامبر','8/22':'شهادت حضرت زهرا','10/2':'ولادت امام علی','10/16':'مبعث','11/4':'نیمه شعبان','12/9':'شهادت امام علی','12/19':'عید فطر','12/20':'تعطیل عید فطر'}};
+
+T('jalali-calendar','تقویم شمسی','Jalali Calendar','تقویم ماهانه شمسی با روزهای هفته، جمعه‌ها و مناسبت‌ها','time','calendar-days',['تقویم','شمسی','calendar','ماه'],function(root,t){
   const holOf=(yy,mm,dd)=>{const k=mm+'/'+dd;const a=HOLIDAY[k],b=(LUNAR[yy]||{})[k];return a&&b&&a!==b?a+' / '+b:(b||a||'')};
   const td=todayJ();
   let y=td.jy,m=td.jm;
@@ -3046,6 +3048,47 @@ T('date-difference','محاسبه اختلاف دو تاریخ','Date Difference
     };
   }
 }),{g:'دو تاریخ شمسی را وارد کنید؛ فاصله دقیق محاسبه می‌شود (ترتیب ورود مهم نیست).',x:'از ۱۴۰۲/۰۱/۰۱ تا ۱۴۰۳/۰۶/۱۵ ← ۱ سال و ۵ ماه'});
+
+T('working-days','روزهای کاری بین دو تاریخ','Working Days Calculator','شمارش روزهای کاری بین دو تاریخ شمسی بدون جمعه‌ها و تعطیلات رسمی ایران','time','calendar',['روز کاری','روزهای کاری','تعطیلات','working days','جمعه'],formTool({live:true,history:true,
+  fields:[
+    {k:'a',label:'از تاریخ (شمسی)',v:'',ph:'۱۴۰۵/۰۱/۰۱'},
+    {k:'b',label:'تا تاریخ (شمسی)',v:'',ph:'۱۴۰۵/۰۳/۳۱',hint:'هر دو تاریخ در شمارش حساب می‌شوند'}
+  ],
+  compute(v){
+    const a=parseJ(v.a||''),b=parseJ(v.b||'');
+    if(!a||!b)return null;
+    let d1=a,d2=b;
+    if(j2d(a.jy,a.jm,a.jd)>j2d(b.jy,b.jm,b.jd)){d1=b;d2=a}
+    const start=j2d(d1.jy,d1.jm,d1.jd),end=j2d(d2.jy,d2.jm,d2.jd);
+    if(end-start>40000)throw new Error('بازهٔ تاریخ بیش از حد بزرگ است (بیشتر از حدود ۱۱۰ سال).');
+    let fridays=0,working=0,missingLunar=false;
+    const holList=[];
+    for(let t=start;t<=end;t++){
+      const j=d2j(t),g=toG(j.jy,j.jm,j.jd);
+      const dow=new Date(g.gy,g.gm-1,g.gd).getDay();
+      const key=j.jm+'/'+j.jd;
+      const fixed=HOLIDAY[key];
+      if(!LUNAR[j.jy])missingLunar=true;
+      const lunar=(LUNAR[j.jy]||{})[key];
+      const name=fixed&&lunar&&fixed!==lunar?fixed+' / '+lunar:(lunar||fixed||'');
+      const isFri=dow===5;
+      if(isFri)fridays++;
+      if(name)holList.push({date:j,name,friday:isFri});
+      if(!isFri&&!name)working++;
+    }
+    const officialHols=holList.filter(h=>!h.friday);
+    const total=end-start+1;
+    const rows=officialHols.slice(0,40).map(h=>[fmtJ(h.date),h.name]);
+    return{
+      html:`${faD(working)} روز کاری`,
+      copy:`از ${fmtJ(d1)} تا ${fmtJ(d2)}: ${working} روز کاری از ${total} روز`,
+      sub:`کل ${faD(total)} روز — ${faD(fridays)} جمعه — ${faD(officialHols.length)} تعطیلات رسمی (غیرجمعه)`+(missingLunar?(LUNAR[1405]?' — تعطیلات قمری فقط برای سال‌های ثبت‌شده (۱۴۰۵) اعمال شد':' — تعطیلات قمری برای این سال‌ها ثبت نشده است'):''),
+      table:[['عنوان','تعداد'],['کل روزهای بازه (با احتساب دو سر)',faD(total)],['روزهای کاری',faD(working)],['جمعه‌ها',faD(fridays)],['تعطیلات رسمی غیرجمعه',faD(officialHols.length)]],
+      pre:officialHols.length?('تعطیلات رسمی در این بازه:\n'+officialHols.map(h=>`${fmtJ(h.date)} — ${h.name}`).join('\n')+(officialHols.length>40?`\n… و ${officialHols.length-40} مورد دیگر`:'')):'',
+      hist:`${v.a} تا ${v.b}: ${working} روز کاری`
+    };
+  }
+}),{g:'دو تاریخ شمسی را وارد کنید؛ جمعه‌ها و تعطیلات رسمی ایران (تعطیلات ثابت مثل نوروز و ۲۲ بهمن و تعطیلات قمری برای سال‌های ثبت‌شده مثل ۱۴۰۵) از شمارش کنار گذاشته می‌شوند. هر دو تاریخ ابتدا و انتها در شمارش هستند؛ اگر روزی جمعه و تعطیل رسمی باشد فقط یک بار (در ستون جمعه‌ها) شمرده می‌شود. برای سال‌هایی که تقویم قمری‌شان در سایت ثبت نشده، فقط تعطیلات ثابت لحاظ می‌شود.',x:'از ۱۴۰۵/۰۱/۰۱ تا ۱۴۰۵/۰۱/۱۳ ← با احتساب تعطیلات نوروز و جمعه‌ها'});
 
 /* ============================================================
    امنیت
