@@ -11,6 +11,19 @@ function fldHTML(f){
   }
   return `<div class="field ${f.full||f.type==='textarea'?'full':''}"><label for="${id}">${f.label}</label><div class="iwrap">${inner}${f.unit?`<span class="funit">${f.unit}</span>`:''}</div>${f.hint?`<span class="fhint">${f.hint}</span>`:''}</div>`;
 }
+function readQueryParams(){
+  const q=(location.hash.split('?')[1]||'');
+  const out={};
+  q.split('&').forEach(pair=>{
+    if(!pair)return;
+    const i=pair.indexOf('=');
+    const k=decodeURIComponent(i<0?pair:pair.slice(0,i));
+    let v=i<0?'':pair.slice(i+1);
+    try{v=decodeURIComponent(v.replace(/\+/g,' '))}catch(e){}
+    out[k]=v;
+  });
+  return out;
+}
 function formTool(cfg){
   return function mount(root,t){
     const F=cfg.fields||[];
@@ -24,6 +37,20 @@ function formTool(cfg){
       ${cfg.history?`<div class="hist" data-hist></div>`:''}
     </div>`;
     const res=$('[data-res]',root);
+    function syncUrl(){
+      const pairs=[];
+      F.forEach(f=>{
+        const el=$(`[data-k="${f.k}"]`,root);if(!el)return;
+        const z=String(el.value??'');
+        if(z!==''||f.opts)pairs.push(encodeURIComponent(f.k)+'='+encodeURIComponent(z));
+      });
+      const want='#/t/'+t.id+(pairs.length?'?'+pairs.join('&'):'');
+      if(location.hash!==want){try{history.replaceState(null,'',want)}catch(e){}}
+    }
+    function clearUrl(){
+      const want='#/t/'+t.id;
+      if(location.hash!==want){try{history.replaceState(null,'',want)}catch(e){}}
+    }
     const getVals=()=>{
       const o={};
       F.forEach(f=>{const el=$(`[data-k="${f.k}"]`,root);o[f.k]=f.num?pnum(el.value):el.value});
@@ -42,6 +69,7 @@ function formTool(cfg){
           res.hidden=false;res.className='res ok';
           res.innerHTML=`<div class="res-head"><span>نتیجه</span><div class="res-actions">
             ${out.copy!==undefined&&out.copy!==null?`<button class="btn sm ghost" data-copy>${ic('copy')} کپی</button>`:''}
+            <button class="btn sm ghost" data-link>${ic('link')} لینک نتیجه</button>
             ${out.copy?`<button class="btn sm ghost" data-share>${ic('share-2')} همرسانی</button>`:''}
             ${out.copy?`<button class="btn sm ghost" data-shareimg>${ic('image-down')} تصویر نتیجه</button>`:''}
             <button class="btn sm ghost" data-reset>${ic('rotate-ccw')} بازنشانی</button></div></div>
@@ -50,6 +78,7 @@ function formTool(cfg){
             ${out.table?`<table class="tbl"><thead><tr>${out.table[0].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${out.table.slice(1).map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`:''}
             ${out.pre?`<pre>${esc(out.pre)}</pre>`:''}`;
           const cb=$('[data-copy]',res);if(cb)cb.addEventListener('click',()=>copyText(out.copy));
+          const lkb=$('[data-link]',res);if(lkb)lkb.addEventListener('click',()=>{syncUrl();copyText(location.href,'لینک نتیجه کپی شد')});
           const sb=$('[data-share]',res);if(sb)sb.addEventListener('click',()=>shareText(out.copy));
           const sib=$('[data-shareimg]',res);if(sib)sib.addEventListener('click',()=>shareResultImage(t.title,out.html,out.sub));
           $('[data-reset]',res).addEventListener('click',reset);
@@ -69,7 +98,7 @@ function formTool(cfg){
     function reset(){
       F.forEach(f=>{const el=$(`[data-k="${f.k}"]`,root);if(el)el.value=f.v??''});
       if(cfg.onReset)cfg.onReset(root);
-      showIdle();res.hidden=true;
+      showIdle();res.hidden=true;clearUrl();
       if(cfg.history)renderHist();
     }
     function renderHist(){
@@ -81,8 +110,19 @@ function formTool(cfg){
       $('[data-hclear]',box).addEventListener('click',()=>{store.set('hist:'+t.id,[]);renderHist()});
       refreshIcons();
     }
-    $$('[data-k]',root).forEach(el=>el.addEventListener('input',()=>{if(cfg.live)run()}));
-    const rb=$('[data-run]',root);if(rb)rb.addEventListener('click',run);
-    if(cfg.live)run();else if(cfg.history)renderHist();
+    $$('[data-k]',root).forEach(el=>el.addEventListener('input',()=>{syncUrl();if(cfg.live)run()}));
+    const rb=$('[data-run]',root);if(rb)rb.addEventListener('click',()=>{syncUrl();run()});
+    const params=readQueryParams();
+    const sharedKeys=F.map(f=>f.k).filter(k=>Object.prototype.hasOwnProperty.call(params,k));
+    if(sharedKeys.length){
+      F.forEach(f=>{
+        if(!Object.prototype.hasOwnProperty.call(params,f.k))return;
+        const el=$(`[data-k="${f.k}"]`,root);if(!el)return;
+        const val=params[f.k];
+        if(f.opts&&!f.opts.some(o=>String(o[0])===val))return;
+        el.value=val;
+      });
+    }
+    if(cfg.live||sharedKeys.length)run();else if(cfg.history)renderHist();
   };
 }

@@ -10,7 +10,9 @@ function render(scroll){
   if(scroll===undefined)scroll=true;
   let ok=true;
   try{
-    const h=location.hash.replace(/^#/,'')||'/';
+    const rawHash=location.hash.replace(/^#/,'')||'/';
+    const qIdx=rawHash.indexOf('?');
+    const h=qIdx<0?rawHash:rawHash.slice(0,qIdx);
     const parts=h.split('/').filter(Boolean);
     $$('#hdr [data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav==='/'+parts.slice(0,2).join('/')));
     if(scroll)window.scrollTo(0,0);
