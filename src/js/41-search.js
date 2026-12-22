@@ -1,4 +1,31 @@
 /* ==================== موتور جستجو ==================== */
+/* تشخیص هوشمند محتوای پیست‌شده در کادر جستجو */
+const SMART_PASTE=[
+  {re:/^09\d{9}$/,tool:'mobile-operator',field:'mobile',label:'اپراتور و پیش‌شمارهٔ موبایل'},
+  {re:/^IR\d{24}$/i,tool:'sheba-check',field:'sheba',label:'اعتبارسنجی شبا'},
+  {re:/^\d{24}$/,tool:'sheba-check',field:'sheba',label:'اعتبارسنجی شبا'},
+  {re:/^\d{16}$/,tool:'bank-card-check',field:'card',label:'اعتبارسنجی کارت بانکی'},
+  {re:/^\d{10}$/,tool:'national-id-check',field:'nid',label:'اعتبارسنجی کد ملی'}
+];
+function detectSmartPaste(text){
+  const base=enD(String(text??''));
+  const cands=[base.replace(/[\s\-_]/g,'').trim()];
+  const runs=base.match(/IR[\d\s\-]{24,}|\d[\d\s\-]{8,}\d/gi);
+  if(runs)for(const x of runs)cands.push(x.replace(/[\s\-_]/g,''));
+  for(const c of cands){
+    if(!c)continue;
+    for(const r of SMART_PASTE){
+      if(r.re.test(c))return{tool:r.tool,field:r.field,value:c.toUpperCase(),label:r.label};
+    }
+  }
+  return null;
+}
+let PENDING_PREFILL=null;
+function openToolWithValue(hit){
+  PENDING_PREFILL={tool:hit.tool,values:{[hit.field]:hit.value},notify:`${hit.label} از متن پیست‌شده شناسایی شد`};
+  const target='/t/'+hit.tool;
+  if(location.hash==='#'+target)render(false);else go(target);
+}
 const FA_LAYOUT={q:'ض',w:'ص',e:'ث',r:'ق',t:'ف',y:'غ',u:'ع',i:'ه',o:'خ',p:'ح','[':'ج',']':'چ',
   a:'ش',s:'س',d:'ی',f:'ب',g:'ل',h:'ا',j:'ت',k:'ن',l:'م',';':'ک',"'":'گ',
   z:'ظ',x:'ط',c:'ز',v:'ر',b:'ذ',n:'د',m:'پ',',':'و','.':'؟'};
@@ -61,6 +88,16 @@ function attachSearch(input,box,onPick){
     refreshIcons();
   }
   input.addEventListener('input',()=>{const r=smartSearch(input.value);cur=r.results;correctedQ=r.corrected;sel=cur.length?0:-1;renderList()});
+  input.addEventListener('paste',e=>{
+    const cd=e.clipboardData||window.clipboardData;
+    const text=cd?cd.getData('text'):'';
+    const hit=detectSmartPaste(text);
+    if(!hit)return;
+    e.preventDefault();
+    input.value='';if(box)box.innerHTML='';cur=[];sel=-1;
+    if(onPick)onPick();
+    openToolWithValue(hit);
+  });
   input.addEventListener('keydown',e=>{
     if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(sel+1,cur.length-1);renderList()}
     else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(sel-1,0);renderList()}

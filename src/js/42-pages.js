@@ -33,6 +33,7 @@ function homePage(){
         <div class="box"><svg class="icon"><use href="#i-search"></use></svg><input id="heroSearch" placeholder="چه ابزاری می‌خواهید؟" autocomplete="off" aria-label="جستجوی ابزار"></div>
         <div class="sresults" id="heroRes"></div>
       </div>
+      <p class="pastehint">کد ملی، شبا، شماره کارت یا شماره موبایل را اینجا پیست کنید تا ابزارش خودکار باز شود.</p>
       <div class="chips">${['ماشین حساب','تبدیل تاریخ','subnet','regex','رمز عبور','رنگ'].map(q=>`<button class="chip" data-q="${q}">${q}</button>`).join('')}</div>
     </div>
   </section>
@@ -149,6 +150,22 @@ function staticPage(p){
   </div></div>`;
   refreshIcons();
 }
+function applyPrefill(root,t){
+  const p=PENDING_PREFILL;
+  if(!p||p.tool!==t.id)return;
+  PENDING_PREFILL=null;
+  if(p.values){
+    Object.entries(p.values).forEach(([k,val])=>{
+      const el=$(`[data-k="${k}"]`,root);
+      if(!el)return;
+      el.value=val;
+      el.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+  }
+  const rb=$('[data-run]',root);
+  if(rb&&!$('.res.ok',root))rb.click();
+  if(p.notify)toast(p.notify);
+}
 function toolPage(t){
   const cat=CAT(t.cat);
   pushRecent(t.id);
@@ -171,6 +188,7 @@ function toolPage(t){
     ${rel.length?`<section class="tinfo"><h2>ابزارهای مرتبط</h2><div class="tgrid">${rel.map(toolCard).join('')}</div></section>`:''}
   </div></div>`;
   t.mount($('#mount'),t);
+  applyPrefill($('#mount'),t);
   const fb=$('#view [data-favbtn]');
   if(fb)fb.addEventListener('click',e=>{
     toggleFav(t.id);

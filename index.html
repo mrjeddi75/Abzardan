@@ -126,6 +126,7 @@ input,select,textarea{font:inherit;color:var(--ink)}
 .bigsearch{position:relative;max-width:600px;margin:26px auto 0;z-index:2}
 .bigsearch .box{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:6px 18px;box-shadow:var(--shadow);transition:.2s}
 .bigsearch .box:focus-within{border-color:var(--acc);box-shadow:0 0 0 4px var(--acc-soft)}
+.pastehint{margin:10px auto 0;font-size:12.5px;color:var(--muted);max-width:520px}
 .bigsearch .box>svg{width:20px;height:20px;color:var(--muted);flex-shrink:0}
 .bigsearch input{flex:1;border:none;background:none;outline:none;font-size:16px;min-width:0;min-height:44px}
 .sresults{position:absolute;top:calc(100% + 8px);inset-inline:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;text-align:start;max-height:380px;overflow-y:auto;z-index:10}
@@ -675,7 +676,7 @@ const $=(s,el=document)=>el.querySelector(s);
 const $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=n=>`<svg class="icon"><use href="#i-${n}"></use></svg>`;
-const APP_VER='8.3.4';
+const APP_VER='8.4.0';
 const store={
   get(k,d){try{const v=localStorage.getItem('abzarak:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('abzarak:'+k,JSON.stringify(v))}catch(e){}}
@@ -3397,6 +3398,71 @@ T('diya-fraction','محاسبه دیه','Diya (Blood Money) Calculator','تبد�
   }
 }),{g:'مبلغ «دیه کامل» را طبق آخرین اعلام سالانه قوه قضاییه وارد کنید و کسر مشخص‌شده در حکم دادگاه یا نظر کارشناس پزشکی‌قانونی را انتخاب کنید. تعیین کسر دقیق برای هر نوع آسیب، موضوعی تخصصی و حقوقی است و باید توسط پزشکی قانونی یا وکیل مشخص شود؛ این ابزار فقط محاسبهٔ ریاضی کسر به مبلغ را انجام می‌دهد.',x:'دیه کامل ۱٬۲۰۰٬۰۰۰٬۰۰۰ با کسر ۱/۲ ← ۶۰۰٬۰۰۰٬۰۰۰ تومان'});
 
+const CARD_BINS={
+  '603799':'بانک ملی ایران','603770':'بانک کشاورزی','639217':'بانک کشاورزی','603769':'بانک صادرات ایران',
+  '610433':'بانک ملت','610430':'بانک ملت','991020':'بانک ملت','627353':'بانک تجارت','585983':'بانک تجارت',
+  '603700':'بانک سپه','589210':'بانک سپه','589463':'بانک رفاه کارگران','628023':'بانک مسکن',
+  '502229':'بانک پاسارگاد','627488':'بانک پاسارگاد','639347':'بانک پاسارگاد','627412':'بانک اقتصاد نوین',
+  '621986':'بانک سامان','622106':'بانک پارسیان','627884':'بانک پارسیان','639194':'بانک پارسیان',
+  '627760':'پست بانک ایران','627893':'بانک کارآفرین','639346':'بانک سینا','504706':'بانک شهر',
+  '502938':'بانک دی','627961':'بانک صنعت و معدن','606373':'بانک قرض‌الحسنه مهر ایران',
+  '636214':'بانک آینده','505785':'بانک ایران زمین','627648':'بانک توسعه صادرات ایران'
+};
+const luhnOk=d=>{
+  let sum=0;
+  for(let i=0;i<d.length;i++){
+    let n=Number(d[d.length-1-i]);
+    if(i%2===1){n*=2;if(n>9)n-=9}
+    sum+=n;
+  }
+  return sum%10===0;
+};
+
+T('bank-card-check','اعتبارسنجی کارت بانکی','Bank Card Validator','بررسی صحت شماره کارت ۱۶ رقمی با الگوریتم لان و تشخیص بانک از روی پیش‌شماره','util','credit-card',['کارت بانکی','شماره کارت','اعتبارسنجی کارت','luhn','bank card'],formTool({live:true,
+  fields:[{k:'card',label:'شماره کارت ۱۶ رقمی',v:'',ph:'مثلاً ۶۱۰۴ ۳۳۷۰ ۱۲۳۴ ۵۶۷۸',full:true}],
+  compute(v){
+    const raw=enD(v.card||'').replace(/[\s-]/g,'');
+    if(!raw)return null;
+    if(!/^\d+$/.test(raw))throw new Error('شماره کارت فقط باید رقم باشد.');
+    if(raw.length!==16)throw new Error('شماره کارت باید دقیقاً ۱۶ رقم باشد.');
+    const bank=CARD_BINS[raw.slice(0,6)]||null;
+    if(!luhnOk(raw))throw new Error('شماره کارت نامعتبر است (الگوریتم لان مطابقت ندارد).'+(bank?` پیش‌شماره مربوط به ${bank} است.`:''));
+    const pretty=raw.replace(/(\d{4})(?=\d)/g,'$1 ');
+    return{
+      html:`✓ شماره کارت معتبر است`,
+      copy:raw,
+      sub:bank?`بانک: ${bank} — پیش‌شماره: ${faD(raw.slice(0,6))}`:`بانک برای پیش‌شمارهٔ ${faD(raw.slice(0,6))} در فهرست ما شناخته نشد`,
+      table:[['شماره کارت',faD(pretty)],['بانک (از پیش‌شماره)',bank||'نامشخص'],['پیش‌شماره (۶ رقم)',faD(raw.slice(0,6))],['الگوریتم لان','معتبر']],
+      hist:`اعتبارسنجی کارت ${raw}: معتبر${bank?' ('+bank+')':''}`
+    };
+  }
+}),{g:'شماره کارت ۱۶ رقمی را (با یا بدون فاصله) وارد کنید؛ صحت آن با الگوریتم لان بررسی می‌شود و بانک از روی ۶ رقم اول تشخیص داده می‌شود. این ابزار فقط صحت ساختاری کارت را می‌سنجد و وجود حساب یا اعتبار کارت را تأیید نمی‌کند. فهرست پیش‌شماره‌ها ممکن است با ادغام بانک‌ها تغییر کند.',x:'۶۱۰۴ ۳۳۷۰ ۰۰۰۰ ۰۰۰۴ ← الگوریتم لان و بانک ملت'});
+
+const MOBILE_OPS=[
+  {name:'همراه اول',prefixes:['0910','0911','0912','0913','0914','0915','0916','0917','0918','0919','0990','0991']},
+  {name:'ایرانسل',prefixes:['0901','0902','0903','0904','0905','0930','0933','0935','0936','0937','0938','0939','0941']},
+  {name:'رایتل',prefixes:['0920','0921','0922','0923']}
+];
+T('mobile-operator','تشخیص اپراتور و پیش‌شماره موبایل','Mobile Operator Lookup','تشخیص اپراتور (همراه اول، ایرانسل، رایتل) و پیش‌شمارهٔ شماره موبایل ایران','util','contact',['اپراتور','پیش‌شماره','موبایل','همراه اول','ایرانسل','رایتل','همراه'],formTool({live:true,
+  fields:[{k:'mobile',label:'شماره موبایل',v:'',ph:'۰۹۱۲۱۲۳۴۵۶۷',full:true}],
+  compute(v){
+    let raw=enD(v.mobile||'').replace(/[\s\-()]/g,'');
+    if(!raw)return null;
+    raw=raw.replace(/^(\+?98|0098)/,'0');
+    if(/^9\d{9}$/.test(raw))raw='0'+raw;
+    if(!/^09\d{9}$/.test(raw))throw new Error('شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.');
+    const pre=raw.slice(0,4);
+    const op=MOBILE_OPS.find(o=>o.prefixes.includes(pre));
+    return{
+      html:`${op?op.name:'اپراتور نامشخص'} <span style="font-size:13px;color:var(--muted);font-weight:500">— پیش‌شماره ${faD(pre)}</span>`,
+      copy:raw,
+      sub:`شمارهٔ واردشده: ${faD(raw)}`,
+      table:[['اپراتور',op?op.name:'نامشخص'],['پیش‌شماره (۴ رقم)',faD(pre)],['شمارهٔ ۳ رقمی اپراتور',faD(raw.slice(0,3))],['تعداد ارقام',faD(raw.length)]],
+      hist:`موبایل ${raw}: ${op?op.name:'نامشخص'}`
+    };
+  }
+}),{g:'شماره موبایل را با یا بدون ۰ و +۹۸ وارد کنید؛ اپراتور و پیش‌شمارهٔ ۴ رقمی نمایش داده می‌شود. فهرست پیش‌شماره‌ها بر اساس محدوده‌های رایج همراه اول، ایرانسل و رایتل است؛ پیش‌شماره‌های تازه‌تر ممکن است به‌روزرسانی لازم داشته باشند.',x:'۰۹۱۲۱۲۳۴۵۶۷ ← همراه اول، پیش‌شماره ۰۹۱۲'});
+
 T('bmr-calculator','محاسبه متابولیسم پایه (BMR)','BMR Calculator','محاسبه انرژی مصرفی پایه بدن و نیاز کالری روزانه','calc','flame',['bmr','متابولیسم','کالری روزانه','tdee','سوخت‌وساز'],formTool({live:true,
   fields:[
     {k:'gender',label:'جنسیت',opts:[['m','مرد'],['f','زن']],full:true},
@@ -5400,6 +5466,33 @@ for(let i=REGISTRY.length-1;i>=0;i--){if(typeof REGISTRY[i].mount!=='function')R
 const byId=id=>REGISTRY.find(t=>t.id===id);
 
 /* ==================== موتور جستجو ==================== */
+/* تشخیص هوشمند محتوای پیست‌شده در کادر جستجو */
+const SMART_PASTE=[
+  {re:/^09\d{9}$/,tool:'mobile-operator',field:'mobile',label:'اپراتور و پیش‌شمارهٔ موبایل'},
+  {re:/^IR\d{24}$/i,tool:'sheba-check',field:'sheba',label:'اعتبارسنجی شبا'},
+  {re:/^\d{24}$/,tool:'sheba-check',field:'sheba',label:'اعتبارسنجی شبا'},
+  {re:/^\d{16}$/,tool:'bank-card-check',field:'card',label:'اعتبارسنجی کارت بانکی'},
+  {re:/^\d{10}$/,tool:'national-id-check',field:'nid',label:'اعتبارسنجی کد ملی'}
+];
+function detectSmartPaste(text){
+  const base=enD(String(text??''));
+  const cands=[base.replace(/[\s\-_]/g,'').trim()];
+  const runs=base.match(/IR[\d\s\-]{24,}|\d[\d\s\-]{8,}\d/gi);
+  if(runs)for(const x of runs)cands.push(x.replace(/[\s\-_]/g,''));
+  for(const c of cands){
+    if(!c)continue;
+    for(const r of SMART_PASTE){
+      if(r.re.test(c))return{tool:r.tool,field:r.field,value:c.toUpperCase(),label:r.label};
+    }
+  }
+  return null;
+}
+let PENDING_PREFILL=null;
+function openToolWithValue(hit){
+  PENDING_PREFILL={tool:hit.tool,values:{[hit.field]:hit.value},notify:`${hit.label} از متن پیست‌شده شناسایی شد`};
+  const target='/t/'+hit.tool;
+  if(location.hash==='#'+target)render(false);else go(target);
+}
 const FA_LAYOUT={q:'ض',w:'ص',e:'ث',r:'ق',t:'ف',y:'غ',u:'ع',i:'ه',o:'خ',p:'ح','[':'ج',']':'چ',
   a:'ش',s:'س',d:'ی',f:'ب',g:'ل',h:'ا',j:'ت',k:'ن',l:'م',';':'ک',"'":'گ',
   z:'ظ',x:'ط',c:'ز',v:'ر',b:'ذ',n:'د',m:'پ',',':'و','.':'؟'};
@@ -5462,6 +5555,16 @@ function attachSearch(input,box,onPick){
     refreshIcons();
   }
   input.addEventListener('input',()=>{const r=smartSearch(input.value);cur=r.results;correctedQ=r.corrected;sel=cur.length?0:-1;renderList()});
+  input.addEventListener('paste',e=>{
+    const cd=e.clipboardData||window.clipboardData;
+    const text=cd?cd.getData('text'):'';
+    const hit=detectSmartPaste(text);
+    if(!hit)return;
+    e.preventDefault();
+    input.value='';if(box)box.innerHTML='';cur=[];sel=-1;
+    if(onPick)onPick();
+    openToolWithValue(hit);
+  });
   input.addEventListener('keydown',e=>{
     if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(sel+1,cur.length-1);renderList()}
     else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(sel-1,0);renderList()}
@@ -5506,6 +5609,7 @@ function homePage(){
         <div class="box"><svg class="icon"><use href="#i-search"></use></svg><input id="heroSearch" placeholder="چه ابزاری می‌خواهید؟" autocomplete="off" aria-label="جستجوی ابزار"></div>
         <div class="sresults" id="heroRes"></div>
       </div>
+      <p class="pastehint">کد ملی، شبا، شماره کارت یا شماره موبایل را اینجا پیست کنید تا ابزارش خودکار باز شود.</p>
       <div class="chips">${['ماشین حساب','تبدیل تاریخ','subnet','regex','رمز عبور','رنگ'].map(q=>`<button class="chip" data-q="${q}">${q}</button>`).join('')}</div>
     </div>
   </section>
@@ -5622,6 +5726,22 @@ function staticPage(p){
   </div></div>`;
   refreshIcons();
 }
+function applyPrefill(root,t){
+  const p=PENDING_PREFILL;
+  if(!p||p.tool!==t.id)return;
+  PENDING_PREFILL=null;
+  if(p.values){
+    Object.entries(p.values).forEach(([k,val])=>{
+      const el=$(`[data-k="${k}"]`,root);
+      if(!el)return;
+      el.value=val;
+      el.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+  }
+  const rb=$('[data-run]',root);
+  if(rb&&!$('.res.ok',root))rb.click();
+  if(p.notify)toast(p.notify);
+}
 function toolPage(t){
   const cat=CAT(t.cat);
   pushRecent(t.id);
@@ -5644,6 +5764,7 @@ function toolPage(t){
     ${rel.length?`<section class="tinfo"><h2>ابزارهای مرتبط</h2><div class="tgrid">${rel.map(toolCard).join('')}</div></section>`:''}
   </div></div>`;
   t.mount($('#mount'),t);
+  applyPrefill($('#mount'),t);
   const fb=$('#view [data-favbtn]');
   if(fb)fb.addEventListener('click',e=>{
     toggleFav(t.id);
