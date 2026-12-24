@@ -110,6 +110,7 @@ window.__lazyTools['invoice-generator'] = function (root, t) {
         <p class="inv2-credit">صادرشده با ابزاردان — ebzardan.ir</p>
       </div>
     </div>
+    <p class="assume-line">${ic('info')} فرض‌ها و نرخ‌های مالیاتی را خودتان بررسی کنید — نرخ ارزش افزوده و ارقام سالانه ممکن است تغییر کرده باشند.</p>
   </div>`;
 
   /* ---------- ردیف‌ها ---------- */

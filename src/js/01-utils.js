@@ -68,3 +68,17 @@ function toast(msg,type='ok'){
   setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300)},2600);
 }
 const refreshIcons=()=>{};
+
+function printResult(title,node){
+  const old=document.getElementById('printArea');if(old)old.remove();
+  const pa=document.createElement('div');pa.id='printArea';
+  const box=document.createElement('div');box.className='print-inner';
+  if(node)box.appendChild(node.cloneNode(true));
+  pa.appendChild(box);
+  document.body.appendChild(pa);
+  document.body.classList.add('printing-result');
+  let done=false;
+  const cleanup=()=>{if(done)return;done=true;document.body.classList.remove('printing-result');pa.remove();window.removeEventListener('afterprint',cleanup)};
+  window.addEventListener('afterprint',cleanup);
+  setTimeout(()=>{try{window.print()}catch(e){}setTimeout(cleanup,800)},30);
+}

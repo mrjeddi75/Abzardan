@@ -25,7 +25,7 @@ function readQueryParams(){
   return out;
 }
 function formTool(cfg){
-  return function mount(root,t){
+  const mount=function(root,t){
     const F=cfg.fields||[];
     root.innerHTML=`<div class="fade">
       <div class="panel">
@@ -67,8 +67,10 @@ function formTool(cfg){
         if(!out){showIdle()}
         else{
           res.hidden=false;res.className='res ok';
+          const copyVal=out.copy!==undefined&&out.copy!==null?out.copy:stripTags(String(out.html||'')+(out.sub?' '+out.sub:''));
           res.innerHTML=`<div class="res-head"><span>نتیجه</span><div class="res-actions">
-            ${out.copy!==undefined&&out.copy!==null?`<button class="btn sm ghost" data-copy>${ic('copy')} کپی</button>`:''}
+            <button class="btn sm ghost" data-copy>${ic('copy')} کپی</button>
+            <button class="btn sm ghost" data-print>${ic('printer')} چاپ</button>
             <button class="btn sm ghost" data-link>${ic('link')} لینک نتیجه</button>
             ${out.copy?`<button class="btn sm ghost" data-share>${ic('share-2')} همرسانی</button>`:''}
             ${out.copy?`<button class="btn sm ghost" data-shareimg>${ic('image-down')} تصویر نتیجه</button>`:''}
@@ -76,8 +78,10 @@ function formTool(cfg){
             <div class="res-body">${out.html}</div>
             ${out.sub?`<div class="sub">${out.sub}</div>`:''}
             ${out.table?`<table class="tbl"><thead><tr>${out.table[0].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${out.table.slice(1).map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`:''}
-            ${out.pre?`<pre>${esc(out.pre)}</pre>`:''}`;
-          const cb=$('[data-copy]',res);if(cb)cb.addEventListener('click',()=>copyText(out.copy));
+            ${out.pre?`<pre>${esc(out.pre)}</pre>`:''}
+            ${(t.cat==='fin'||cfg.assume)?`<div class="assume-line">${ic('info')} فرض‌ها و نرخ‌ها را خودتان بررسی کنید — ارقام سالانه و قوانین ممکن است تغییر کرده باشند.</div>`:''}`;
+          const cb=$('[data-copy]',res);if(cb)cb.addEventListener('click',()=>copyText(copyVal));
+          const pb=$('[data-print]',res);if(pb)pb.addEventListener('click',()=>printResult(t.title,res));
           const lkb=$('[data-link]',res);if(lkb)lkb.addEventListener('click',()=>{syncUrl();copyText(location.href,'لینک نتیجه کپی شد')});
           const sb=$('[data-share]',res);if(sb)sb.addEventListener('click',()=>shareText(out.copy));
           const sib=$('[data-shareimg]',res);if(sib)sib.addEventListener('click',()=>shareResultImage(t.title,out.html,out.sub));
@@ -125,4 +129,6 @@ function formTool(cfg){
     }
     if(cfg.live||sharedKeys.length)run();else if(cfg.history)renderHist();
   };
+  mount._formTool=true;
+  return mount;
 }

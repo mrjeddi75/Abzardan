@@ -181,6 +181,7 @@ function toolPage(t){
       <div><h1>${t.title}</h1><p>${t.desc}</p></div>
       <button class="btn ghost sm favbtn ${isFav(t.id)?'on':''}" data-favbtn="${t.id}">${ic('heart')} <span>${isFav(t.id)?'حذف از علاقه‌مندی':'افزودن به علاقه‌مندی'}</span></button>
     </header>
+    ${t.mount._formTool?'':`<div class="tool-actions"><button type="button" class="btn sm ghost" data-copy-result>${ic('copy')} کپی نتیجه</button><button type="button" class="btn sm ghost" data-print-result>${ic('printer')} چاپ</button></div>`}
     <div id="mount"></div>
     ${t.g?`<section class="tinfo"><h2>راهنمای استفاده</h2><p>${t.g}</p></section>`:''}
     ${t.x?`<section class="tinfo"><h2>مثال</h2><p>${t.x}</p></section>`:''}
@@ -189,6 +190,15 @@ function toolPage(t){
   </div></div>`;
   t.mount($('#mount'),t);
   applyPrefill($('#mount'),t);
+  const cr=$('#view [data-copy-result]');
+  if(cr)cr.addEventListener('click',()=>{
+    const m=$('#mount');
+    const pick=$('.res.ok',m)||$('.res',m)||m;
+    const txt=(pick.innerText||'').replace(/\s+\n/g,'\n').trim();
+    copyText(txt||'نتیجه‌ای برای کپی وجود ندارد.');
+  });
+  const pr=$('#view [data-print-result]');
+  if(pr)pr.addEventListener('click',()=>printResult(t.title,$('#mount')));
   const fb=$('#view [data-favbtn]');
   if(fb)fb.addEventListener('click',e=>{
     toggleFav(t.id);
