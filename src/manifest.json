@@ -7,6 +7,7 @@
     "04-catalog.js",
     "05-form-factory.js",
     "06-kernels.js",
+    "06-fiscal.js",
     "07-lazy.js",
     "10-tools-calc.js",
     "11-tools-convert.js",

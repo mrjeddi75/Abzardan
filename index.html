@@ -695,7 +695,7 @@ const $=(s,el=document)=>el.querySelector(s);
 const $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=n=>`<svg class="icon"><use href="#i-${n}"></use></svg>`;
-const APP_VER='8.4.4';
+const APP_VER='8.4.5';
 const store={
   get(k,d){try{const v=localStorage.getItem('abzarak:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('abzarak:'+k,JSON.stringify(v))}catch(e){}}
@@ -1039,7 +1039,10 @@ function formTool(cfg){
       $('[data-hclear]',box).addEventListener('click',()=>{store.set('hist:'+t.id,[]);renderHist()});
       refreshIcons();
     }
-    $$('[data-k]',root).forEach(el=>el.addEventListener('input',()=>{syncUrl();if(cfg.live)run()}));
+    $$('[data-k]',root).forEach(el=>el.addEventListener('input',()=>{
+      if(cfg.onField)cfg.onField(el.dataset.k,el.value,root);
+      syncUrl();if(cfg.live)run();
+    }));
     const rb=$('[data-run]',root);if(rb)rb.addEventListener('click',()=>{syncUrl();run()});
     const params=readQueryParams();
     const sharedKeys=F.map(f=>f.k).filter(k=>Object.prototype.hasOwnProperty.call(params,k));
@@ -1050,6 +1053,7 @@ function formTool(cfg){
         const val=params[f.k];
         if(f.opts&&!f.opts.some(o=>String(o[0])===val))return;
         el.value=val;
+        if(cfg.onField)cfg.onField(f.k,val,root);
       });
     }
     if(cfg.live||sharedKeys.length)run();else if(cfg.history)renderHist();
@@ -1171,6 +1175,19 @@ const toolCard=t=>`<a class="tcard ${isFav(t.id)?'isfav':''}" href="#/t/${t.id}"
   <span class="tdesc">${t.desc}</span>
   <span class="tmeta"><span class="tag">${CAT(t.cat).name}</span><span class="use">استفاده ${ic('chevron-left')}</span></span>
   <button class="heart ${isFav(t.id)?'on':''}" data-heart="${t.id}" aria-label="افزودن «${esc(t.title)}» به علاقه‌مندی‌ها">${ic('heart')}</button></a>`;
+
+/* ==================== ارقام سالانهٔ مالی و قوانین ==================== */
+/* برای افزودن یا اصلاح یک سال، فقط یک ردیف زیر را تغییر دهید:
+   exemption = سقف معافیت ماهانهٔ مالیات حقوق (تومان)
+   eidiCap   = سقف قانونی عیدی سالانه (تومان)
+   منبع: قانون بودجهٔ همان سال و مصوبهٔ شورای عالی کار */
+const FISCAL_YEARS={
+  1404:{exemption:24000000,eidiCap:31172904},
+  1405:{exemption:40000000,eidiCap:49876650}
+};
+const FISCAL_LATEST=Math.max(...Object.keys(FISCAL_YEARS).map(Number));
+const fiscalYear=jy=>FISCAL_YEARS[jy]||FISCAL_YEARS[FISCAL_LATEST];
+const FISCAL_OPTS=()=>Object.keys(FISCAL_YEARS).map(Number).sort((a,b)=>b-a).map(y=>[String(y),'سال '+faD(y)]);
 
 /* ==================== بارگذاری تنبل ابزارهای سنگین ==================== */
 /* هر ابزار سنگین (فاکتور، ویرایش عکس) بدنه‌اش در یک فایل جدا می‌ماند و
@@ -3319,13 +3336,20 @@ T('random-string','تولید رشته تصادفی','Random String','تولید
 ============================================================ */
 T('severance-eidi','محاسبه سنوات و عیدی','Severance & Eid Bonus','محاسبه حق سنوات پایان کار و عیدی سالانه طبق قانون کار ایران','fin','gift',['سنوات','عیدی','پایان کار','قانون کار','severance','eidi','پاداش'],formTool({live:true,
   fields:[
+    {k:'year',label:'سال مالی',opts:FISCAL_OPTS(),v:String(FISCAL_LATEST),hint:'سقف عیدی سالانه از جدول سالانه پر می‌شود و قابل ویرایش است'},
     {k:'salary',label:'آخرین حقوق ماهانه (مبنا + مزایای مشمول)',v:'',num:true,ph:'مثلاً ۱۵٬۰۰۰٬۰۰۰',unit:'تومان'},
     {k:'years',label:'سابقه کار — سال',v:'1',num:true},
     {k:'months',label:'سابقه کار — ماه اضافه',v:'0',num:true},
     {k:'eidiMonths',label:'ضریب عیدی',opts:[['2','۲ ماه (حداقل قانونی)'],['3','۳ ماه (حداکثر قانونی)']],v:'2'},
     {k:'workDays',label:'روزهای کارکرد در سال جاری',v:'365',num:true,hint:'اگر کل سال را کار کرده‌اید ۳۶۵ بگذارید'},
-    {k:'eidiCap',label:'سقف قانونی عیدی سال جاری',v:'',num:true,ph:'اختیاری',unit:'تومان',hint:'هرساله توسط دولت اعلام می‌شود؛ اگر خالی بگذارید محدود نمی‌شود'}
+    {k:'eidiCap',label:'سقف قانونی عیدی سال جاری',v:String(fiscalYear(FISCAL_LATEST).eidiCap),num:true,ph:'اختیاری',unit:'تومان',hint:'با تغییر سال مالی خودکار عوض می‌شود؛ خالی بگذارید تا بدون سقف حساب شود'}
   ],
+  onField(k,val,root){
+    if(k==='year'){
+      const el=$('[data-k="eidiCap"]',root);
+      if(el&&FISCAL_YEARS[+val])el.value=String(fiscalYear(+val).eidiCap);
+    }
+  },
   compute(v){
     if(v.salary===null)return null;
     if(v.salary<=0)throw new Error('حقوق باید مثبت باشد.');
@@ -3339,7 +3363,7 @@ T('severance-eidi','محاسبه سنوات و عیدی','Severance & Eid Bonus'
     return{
       html:`جمع سنوات و عیدی: ${fmt(total,0)} <span style="font-size:13px;color:var(--muted);font-weight:500">تومان</span>`,
       copy:String(Math.round(total)),
-      sub:`سنوات: ${fmt(sanavat,0)} تومان — عیدی: ${fmt(eidi,0)} تومان`,
+      sub:`سنوات: ${fmt(sanavat,0)} تومان — عیدی: ${fmt(eidi,0)} تومان — سال مالی ${faD(v.year||FISCAL_LATEST)}`,
       table:[['عنوان','مبلغ (تومان)'],['حق سنوات پایان کار',fmt(sanavat,0)],['عیدی (با احتساب سقف/روزهای کارکرد)',fmt(eidi,0)],['جمع کل',fmt(total,0)]],
       hist:`سنوات و عیدی ${v.salary} × ${fmt(yrs,1)} سال ← ${Math.round(total)}`
     };
@@ -3348,9 +3372,16 @@ T('severance-eidi','محاسبه سنوات و عیدی','Severance & Eid Bonus'
 
 T('salary-tax','محاسبه مالیات حقوق','Salary Income Tax','محاسبه مالیات پلکانی حقوق ماهانه با سقف معافیت قابل‌ویرایش','fin','banknote',['مالیات حقوق','مالیات دستمزد','معافیت مالیاتی','salary tax','مالیات بر درآمد'],formTool({live:true,
   fields:[
+    {k:'year',label:'سال مالی',opts:FISCAL_OPTS(),v:String(FISCAL_LATEST),full:true,hint:'سقف معافیت ماهانه از جدول سالانه پر می‌شود و قابل ویرایش است'},
     {k:'salary',label:'حقوق و مزایای ماهانه مشمول',v:'',num:true,ph:'مثلاً ۳۰٬۰۰۰٬۰۰۰',unit:'تومان'},
-    {k:'exemption',label:'سقف معافیت ماهانه',v:'24000000',num:true,unit:'تومان',hint:'طبق قانون بودجه سال جاری — در صورت تغییر قانون، این عدد را اصلاح کنید'}
+    {k:'exemption',label:'سقف معافیت ماهانه',v:String(fiscalYear(FISCAL_LATEST).exemption),num:true,unit:'تومان',hint:'طبق قانون بودجه همان سال — در صورت تغییر قانون، این عدد را اصلاح کنید'}
   ],
+  onField(k,val,root){
+    if(k==='year'){
+      const el=$('[data-k="exemption"]',root);
+      if(el&&FISCAL_YEARS[+val])el.value=String(fiscalYear(+val).exemption);
+    }
+  },
   compute(v){
     if(v.salary===null||v.exemption===null)return null;
     if(v.salary<0||v.exemption<0)throw new Error('مقادیر باید مثبت باشند.');
@@ -3369,7 +3400,7 @@ T('salary-tax','محاسبه مالیات حقوق','Salary Income Tax','محا�
     return{
       html:`مالیات ماهانه: ${fmt(tax,0)} <span style="font-size:13px;color:var(--muted);font-weight:500">تومان</span>`,
       copy:String(Math.round(tax)),
-      sub:`حقوق خالص پس از مالیات: ${fmt(net,0)} تومان`,
+      sub:`حقوق خالص پس از مالیات: ${fmt(net,0)} تومان — سال مالی ${faD(v.year||FISCAL_LATEST)}`,
       table:[['نرخ پلکان','مبلغ مشمول','مالیات پلکان'],...rows,['—','جمع مالیات',fmt(tax,0)]],
       hist:`مالیات حقوق ${v.salary} ← ${Math.round(tax)}`
     };

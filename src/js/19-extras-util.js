@@ -3,13 +3,20 @@
 ============================================================ */
 T('severance-eidi','محاسبه سنوات و عیدی','Severance & Eid Bonus','محاسبه حق سنوات پایان کار و عیدی سالانه طبق قانون کار ایران','fin','gift',['سنوات','عیدی','پایان کار','قانون کار','severance','eidi','پاداش'],formTool({live:true,
   fields:[
+    {k:'year',label:'سال مالی',opts:FISCAL_OPTS(),v:String(FISCAL_LATEST),hint:'سقف عیدی سالانه از جدول سالانه پر می‌شود و قابل ویرایش است'},
     {k:'salary',label:'آخرین حقوق ماهانه (مبنا + مزایای مشمول)',v:'',num:true,ph:'مثلاً ۱۵٬۰۰۰٬۰۰۰',unit:'تومان'},
     {k:'years',label:'سابقه کار — سال',v:'1',num:true},
     {k:'months',label:'سابقه کار — ماه اضافه',v:'0',num:true},
     {k:'eidiMonths',label:'ضریب عیدی',opts:[['2','۲ ماه (حداقل قانونی)'],['3','۳ ماه (حداکثر قانونی)']],v:'2'},
     {k:'workDays',label:'روزهای کارکرد در سال جاری',v:'365',num:true,hint:'اگر کل سال را کار کرده‌اید ۳۶۵ بگذارید'},
-    {k:'eidiCap',label:'سقف قانونی عیدی سال جاری',v:'',num:true,ph:'اختیاری',unit:'تومان',hint:'هرساله توسط دولت اعلام می‌شود؛ اگر خالی بگذارید محدود نمی‌شود'}
+    {k:'eidiCap',label:'سقف قانونی عیدی سال جاری',v:String(fiscalYear(FISCAL_LATEST).eidiCap),num:true,ph:'اختیاری',unit:'تومان',hint:'با تغییر سال مالی خودکار عوض می‌شود؛ خالی بگذارید تا بدون سقف حساب شود'}
   ],
+  onField(k,val,root){
+    if(k==='year'){
+      const el=$('[data-k="eidiCap"]',root);
+      if(el&&FISCAL_YEARS[+val])el.value=String(fiscalYear(+val).eidiCap);
+    }
+  },
   compute(v){
     if(v.salary===null)return null;
     if(v.salary<=0)throw new Error('حقوق باید مثبت باشد.');
@@ -23,7 +30,7 @@ T('severance-eidi','محاسبه سنوات و عیدی','Severance & Eid Bonus'
     return{
       html:`جمع سنوات و عیدی: ${fmt(total,0)} <span style="font-size:13px;color:var(--muted);font-weight:500">تومان</span>`,
       copy:String(Math.round(total)),
-      sub:`سنوات: ${fmt(sanavat,0)} تومان — عیدی: ${fmt(eidi,0)} تومان`,
+      sub:`سنوات: ${fmt(sanavat,0)} تومان — عیدی: ${fmt(eidi,0)} تومان — سال مالی ${faD(v.year||FISCAL_LATEST)}`,
       table:[['عنوان','مبلغ (تومان)'],['حق سنوات پایان کار',fmt(sanavat,0)],['عیدی (با احتساب سقف/روزهای کارکرد)',fmt(eidi,0)],['جمع کل',fmt(total,0)]],
       hist:`سنوات و عیدی ${v.salary} × ${fmt(yrs,1)} سال ← ${Math.round(total)}`
     };
@@ -32,9 +39,16 @@ T('severance-eidi','محاسبه سنوات و عیدی','Severance & Eid Bonus'
 
 T('salary-tax','محاسبه مالیات حقوق','Salary Income Tax','محاسبه مالیات پلکانی حقوق ماهانه با سقف معافیت قابل‌ویرایش','fin','banknote',['مالیات حقوق','مالیات دستمزد','معافیت مالیاتی','salary tax','مالیات بر درآمد'],formTool({live:true,
   fields:[
+    {k:'year',label:'سال مالی',opts:FISCAL_OPTS(),v:String(FISCAL_LATEST),full:true,hint:'سقف معافیت ماهانه از جدول سالانه پر می‌شود و قابل ویرایش است'},
     {k:'salary',label:'حقوق و مزایای ماهانه مشمول',v:'',num:true,ph:'مثلاً ۳۰٬۰۰۰٬۰۰۰',unit:'تومان'},
-    {k:'exemption',label:'سقف معافیت ماهانه',v:'24000000',num:true,unit:'تومان',hint:'طبق قانون بودجه سال جاری — در صورت تغییر قانون، این عدد را اصلاح کنید'}
+    {k:'exemption',label:'سقف معافیت ماهانه',v:String(fiscalYear(FISCAL_LATEST).exemption),num:true,unit:'تومان',hint:'طبق قانون بودجه همان سال — در صورت تغییر قانون، این عدد را اصلاح کنید'}
   ],
+  onField(k,val,root){
+    if(k==='year'){
+      const el=$('[data-k="exemption"]',root);
+      if(el&&FISCAL_YEARS[+val])el.value=String(fiscalYear(+val).exemption);
+    }
+  },
   compute(v){
     if(v.salary===null||v.exemption===null)return null;
     if(v.salary<0||v.exemption<0)throw new Error('مقادیر باید مثبت باشند.');
@@ -53,7 +67,7 @@ T('salary-tax','محاسبه مالیات حقوق','Salary Income Tax','محا�
     return{
       html:`مالیات ماهانه: ${fmt(tax,0)} <span style="font-size:13px;color:var(--muted);font-weight:500">تومان</span>`,
       copy:String(Math.round(tax)),
-      sub:`حقوق خالص پس از مالیات: ${fmt(net,0)} تومان`,
+      sub:`حقوق خالص پس از مالیات: ${fmt(net,0)} تومان — سال مالی ${faD(v.year||FISCAL_LATEST)}`,
       table:[['نرخ پلکان','مبلغ مشمول','مالیات پلکان'],...rows,['—','جمع مالیات',fmt(tax,0)]],
       hist:`مالیات حقوق ${v.salary} ← ${Math.round(tax)}`
     };

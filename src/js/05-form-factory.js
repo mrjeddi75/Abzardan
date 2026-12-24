@@ -114,7 +114,10 @@ function formTool(cfg){
       $('[data-hclear]',box).addEventListener('click',()=>{store.set('hist:'+t.id,[]);renderHist()});
       refreshIcons();
     }
-    $$('[data-k]',root).forEach(el=>el.addEventListener('input',()=>{syncUrl();if(cfg.live)run()}));
+    $$('[data-k]',root).forEach(el=>el.addEventListener('input',()=>{
+      if(cfg.onField)cfg.onField(el.dataset.k,el.value,root);
+      syncUrl();if(cfg.live)run();
+    }));
     const rb=$('[data-run]',root);if(rb)rb.addEventListener('click',()=>{syncUrl();run()});
     const params=readQueryParams();
     const sharedKeys=F.map(f=>f.k).filter(k=>Object.prototype.hasOwnProperty.call(params,k));
@@ -125,6 +128,7 @@ function formTool(cfg){
         const val=params[f.k];
         if(f.opts&&!f.opts.some(o=>String(o[0])===val))return;
         el.value=val;
+        if(cfg.onField)cfg.onField(f.k,val,root);
       });
     }
     if(cfg.live||sharedKeys.length)run();else if(cfg.history)renderHist();
