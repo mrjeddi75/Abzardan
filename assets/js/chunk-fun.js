@@ -1,4 +1,51 @@
-T('number-guess','بازی حدس عدد','Number Guessing Game','یک عدد تصادفی را در ذهن می‌گیرد؛ با کمترین حدس آن را پیدا کنید','fun','target',['حدس عدد','بازی حدس','number guess','بازی فکری'],function(root,t){
+/* چانک تنبل سرگرمی و بازی‌ها — فقط هنگام باز شدن یکی از بازی‌ها/آزمون‌های سرگرمی بارگذاری می‌شود */
+window.__lazyTools = window.__lazyTools || {};
+
+const RIDDLE_BANK=[
+['دو تا دارد، دو تا چشم ندارد؛ همیشه روی صورت ماست ولی مال چشم‌های ماست نه خودش.','عینک'],
+['دندان دارد ولی هیچ‌وقت چیزی نمی‌جود.','شانه'],
+['هرچه بیشتر از آن برداری، بزرگ‌تر می‌شود.','چاله یا گودال'],
+['هرچه بیشتر خشکش کنی، خیس‌تر می‌شود.','حوله'],
+['هر روز بالا می‌رود ولی هیچ‌وقت پایین نمی‌آید.','سن آدم'],
+['باید بشکنیمش تا بتوانیم ازش استفاده کنیم.','تخم‌مرغ'],
+['در شب می‌آید، بدون این‌که کسی صدایش کند؛ روز که می‌شود، خودش می‌رود.','ستاره'],
+['هزار چشم دارد ولی یک‌بار هم چیزی ندیده.','غربال یا آبکش'],
+['پا دارد ولی راه نمی‌رود، دست دارد ولی چیزی نمی‌گیرد.','صندلی'],
+['هرچه بزرگ‌تر می‌شود، سبک‌تر می‌شود.','شمع'],
+['اول سیاه است، بعد قرمز می‌شود، آخر سر خاکستر می‌شود.','زغال در آتش'],
+['پادشاهی است بی‌تاج که هر صبح به همه سر می‌زند و هیچ‌کس نمی‌تواند مستقیم نگاهش کند.','خورشید'],
+['هر روز سر هزاران خانه می‌زند ولی خودش در هیچ‌کدام زندگی نمی‌کند.','پستچی'],
+['چشم دارد ولی نمی‌بیند.','سوزن'],
+['زبان دارد ولی حرف نمی‌زند.','کفش'],
+['گردن دارد ولی سر ندارد.','بطری'],
+['دهان دارد ولی هیچ‌وقت غذا نمی‌خورد.','رودخانه'],
+['دست دارد ولی انگشت ندارد.','ساعت'],
+['روزها می‌خوابد و شب‌ها بیدار می‌شود.','خفاش'],
+['هرچه آب بیشتری بخورد، زودتر می‌میرد.','آتش'],
+['از آب می‌آید ولی اگر در آب بماند، خراب می‌شود.','نمک'],
+['بی‌پا می‌دود، بی‌بال می‌پرد، بی‌دهان غرش می‌کند.','ابر و رعد'],
+['هرچه بیشتر بگیری، سریع‌تر تمام می‌شود.','زمان'],
+['دو برادرند که هیچ‌وقت همدیگر را نمی‌بینند، هر دو هم کنار هم زندگی می‌کنند.','چشم‌ها'],
+['همیشه جلوی شماست ولی هیچ‌وقت نمی‌توانید بهش برسید.','آینده'],
+['خانه‌اش از شیشه است و خودش از همان خانه هم شکننده‌تر است.','تخم‌مرغ'],
+['هرچه بیشتر از آن بکاهی، بزرگ‌تر می‌شود.','سوراخ'],
+['دوقلوهایی‌اند که یکی سمت راست می‌ایستد، یکی سمت چپ؛ هیچ‌وقت جایشان را عوض نمی‌کنند.','دست راست و چپ'],
+['چیزی است که وقتی اسمش را به زبان بیاوری، دیگر وجود ندارد.','سکوت'],
+['روی میز هزاران کلمه دارد ولی خودش یک کلمه هم نمی‌گوید.','کتاب'],
+['گرم که می‌شود، آب می‌شود؛ سرد که می‌شود، سفت می‌شود.','موم'],
+['اتاقی دارد با هزاران خانهٔ شش‌ضلعی که هیچ آدمی در آن زندگی نمی‌کند.','کندوی عسل'],
+['از پشت‌سر صدایش را می‌شنوی ولی خودش را هیچ‌وقت نمی‌بینی.','پژواک'],
+['بشکهٔ خالی، صدایش از بشکهٔ پر بلندتر است؛ دلیلش چیست؟','چون پر که باشد صدا را در خودش جذب می‌کند'],
+['با یک ضربه می‌شکند ولی با هزاران ضربهٔ منظم، محکم‌تر هم ساخته می‌شود.','دیوار آجری'],
+['رنگش سفید است، وقتی آب می‌شود رد پا نمی‌گذارد.','برف'],
+['هرچه پیرتر می‌شود، باارزش‌تر می‌شود و جایش توی ویترین است.','عتیقه'],
+['از دهان وارد می‌شود ولی غذا نیست؛ از گلو بیرون می‌آید و شنیده می‌شود.','آواز'],
+['تا پیش خودت نگهش داری در امان است؛ به کسی که بگویی، دیگر مال خودت نیست.','راز'],
+['نه پا دارد نه بال، ولی از این شهر به آن شهر می‌رود.','نامه'],
+['روز که می‌شود کوچک می‌شود، شب که می‌شود بزرگ می‌شود.','سایه']
+];
+
+window.__lazyTools['number-guess']=function(root,t){
   root.innerHTML=`<div class="fade"><div class="panel">
     <div class="seg" role="tablist">
       <button type="button" data-r="50" class="on">۱ تا ۵۰</button>
@@ -58,9 +105,9 @@ T('number-guess','بازی حدس عدد','Number Guessing Game','یک عدد ت
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')guess()});
   $('[data-new]',root).addEventListener('click',newGame);
   newGame();
-},{g:'یک بازهٔ عددی انتخاب کنید؛ سیستم یک عدد تصادفی در آن بازه در نظر می‌گیرد. با هر حدس، راهنمایی «بزرگ‌تر» یا «کوچک‌تر» می‌گیرید تا عدد را پیدا کنید. بهترین رکوردتان در هر بازه ذخیره می‌شود.',x:'بازهٔ ۱ تا ۱۰۰ را معمولاً می‌توان در ۷ حدس یا کمتر با روش دودویی (نصف‌کردن بازه) پیدا کرد'});
+};
 
-T('riddles','چیستان و معما','Riddles & Puzzles','مجموعه‌ای از چیستان‌های فارسی برای سرگرمی و تیزهوشی','fun','help-circle',['چیستان','معما','ریدل','riddle','جدول چیستان','تست هوش'],function(root,t){
+window.__lazyTools['riddles']=function(root,t){
   const BANK=RIDDLE_BANK;
   root.innerHTML=`<div class="fade"><div class="panel">
     <div style="text-align:center;min-height:120px;display:flex;flex-direction:column;justify-content:center">
@@ -88,7 +135,7 @@ T('riddles','چیستان و معما','Riddles & Puzzles','مجموعه‌ای 
     show();
   });
   show();
-},{g:'متن چیستان را بخوانید و حدس بزنید؛ با دکمهٔ «دیدن جواب» پاسخ را ببینید و با «چیستان بعدی» ادامه دهید.',x:'«دو تا دارد، دو تا چشم ندارد؛ همیشه روی صورت ماست ولی مال خودش نیست» ← عینک'});
+};
 
 
 
@@ -167,7 +214,7 @@ const PERSONALITY_RESULT={
   'آتش':{title:'عنصر آتش 🔥',desc:'تو پرانرژی، شجاع و طبیعتاً رهبری. وقتی یه چیزی رو بخوای، تا نگیریش ول نمی‌کنی. فقط حواست باشه گاهی باید صبر هم کرد.'}
 };
 
-T('typing-speed','تست سرعت تایپ فارسی','Persian Typing Speed Test','اندازه‌گیری سرعت تایپ فارسی (کلمه در دقیقه) و درصد دقت','fun','keyboard',['تست تایپ','سرعت تایپ','typing speed','تایپ ده انگشتی','wpm'],function(root,t){
+window.__lazyTools['typing-speed']=function(root,t){
   root.innerHTML=`<div class="fade"><div class="panel">
     <div style="font-size:17px;line-height:2.1;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);min-height:90px" data-target dir="rtl"></div>
     <div class="field full" style="margin-top:14px"><label for="tsIn">همین‌جا تایپ کنید</label>
@@ -233,9 +280,9 @@ T('typing-speed','تست سرعت تایپ فارسی','Persian Typing Speed Tes
   });
   $('[data-new]',root).addEventListener('click',newText);
   newText();
-},{g:'متن نمونه را همان‌طور که نوشته شده تایپ کنید؛ تایمر با اولین حرف شروع می‌شود. حروف درست سبز و اشتباه قرمز نشان داده می‌شوند. وقتی متن را کامل و درست تایپ کنید، سرعت (کلمه در دقیقه) و درصد دقت نهایی نمایش داده می‌شود.',x:'یک متن ۵۰ کاراکتری را در ۱۵ ثانیه تایپ‌کردن تقریباً معادل ۴۰ کلمه در دقیقه است'});
+};
 
-T('trivia-quiz','کوییز اطلاعات عمومی','General Knowledge Quiz','کوییز چندگزینه‌ای اطلاعات عمومی با امتیازدهی و نتیجه نهایی','fun','graduation-cap',['کوییز','اطلاعات عمومی','مسابقه فرهنگی','quiz','آزمون عمومی'],function(root,t){
+window.__lazyTools['trivia-quiz']=function(root,t){
   const N=10;
   let order=[...Array(QUIZ_BANK.length).keys()].sort(()=>Math.random()-.5).slice(0,N);
   let qi=0,score=0,answered=false;
@@ -293,9 +340,9 @@ T('trivia-quiz','کوییز اطلاعات عمومی','General Knowledge Quiz',
     showQ();
   });
   showQ();
-},{g:'به هر سوال چهارگزینه‌ای پاسخ دهید؛ گزینه درست بعد از انتخاب شما سبز می‌شود. در پایان ۱۰ سوال، امتیاز نهایی‌تان را می‌بینید.',x:'۸ پاسخ درست از ۱۰ سوال = امتیاز خوب، بالای ۸۰٪ عالی محسوب می‌شود'});
+};
 
-T('personality-quiz','شخصیت‌شناسی عناصر چهارگانه','Four Elements Personality Quiz','کوییز سرگرمی برای کشف عنصر شخصیتی شما بین آب، خاک، باد و آتش','fun','user-round',['شخصیت شناسی','تست شخصیت','کوییز شخصیت','personality quiz','عناصر چهارگانه'],function(root,t){
+window.__lazyTools['personality-quiz']=function(root,t){
   let qi=0,scores={'آب':0,'خاک':0,'باد':0,'آتش':0};
   root.innerHTML=`<div class="fade"><div class="panel">
     <div style="background:var(--warn);color:#201a07;font-size:12px;font-weight:700;padding:8px 12px;border-radius:9px;text-align:center;margin-bottom:14px">
@@ -337,11 +384,11 @@ T('personality-quiz','شخصیت‌شناسی عناصر چهارگانه','Four
     showQ();
   });
   showQ();
-},{g:'به هر سوال یکی از چهار گزینه را بر اساس چیزی که بیشتر به شما نزدیک‌تر است انتخاب کنید. در پایان، عنصر شخصیتی غالب شما (آب، خاک، باد یا آتش) نمایش داده می‌شود — صرفاً یک سرگرمی است.',x:'بیشترین پاسخ‌های «آتش» ← شخصیت پرانرژی و رهبر جمع'});
+};
 
 
 
-T('tic-tac-toe','بازی دوز (X/O)','Tic-Tac-Toe','بازی دوز کلاسیک با ربات هوشمند یا دو نفره روی یک گوشی','fun','grid-3x3',['دوز','ایکس او','tic tac toe','بازی دو نفره','xo'],function(root,t){
+window.__lazyTools['tic-tac-toe']=function(root,t){
   root.innerHTML=`<div class="fade"><div class="panel">
     <div class="seg" role="tablist">
       <button type="button" data-mode="cpu" class="on">مقابل ربات</button>
@@ -409,9 +456,9 @@ T('tic-tac-toe','بازی دوز (X/O)','Tic-Tac-Toe','بازی دوز کلاس�
   }));
   $('[data-reset]',root).addEventListener('click',newRound);
   newRound();
-},{g:'روی خانه‌های خالی کلیک کنید تا علامت بگذارید. سه‌تا در یک ردیف، ستون یا قطر ببرید. می‌توانید مقابل ربات بازی کنید یا با یک دوست روی همین گوشی، نوبتی بازی کنید.',x:'سه X در یک قطر ← برد فوری، بدون نیاز به تکمیل کل صفحه'});
+};
 
-T('memory-game','بازی حافظه (ورق‌های جفت)','Memory Match Game','ورق‌ها را برگردانید و جفت‌های یکسان را با کمترین تعداد تلاش پیدا کنید','fun','brain',['بازی حافظه','ورق جفت','memory game','تقویت حافظه','concentration'],function(root,t){
+window.__lazyTools['memory-game']=function(root,t){
   const EMOJI=['🍎','🍋','🍇','🍓','🍉','🥝','🍒','🍑','🥥','🍍','🌟','🎈'];
   root.innerHTML=`<div class="fade"><div class="panel">
     <div class="seg" role="tablist">
@@ -473,11 +520,11 @@ T('memory-game','بازی حافظه (ورق‌های جفت)','Memory Match Gam
   }));
   $('[data-reset]',root).addEventListener('click',build);
   build();
-},{g:'روی دو ورق کلیک کنید تا برگردند؛ اگر یکسان بودند باز می‌مانند، وگرنه دوباره بسته می‌شوند. سعی کنید با کمترین تعداد تلاش همه جفت‌ها را پیدا کنید.',x:'حالت آسان ۴×۴ (۸ جفت) را حرفه‌ای‌ها معمولاً زیر ۱۴ تلاش تمام می‌کنند'});
+};
 
 
 
-T('snake-game','بازی مار','Snake Game','بازی کلاسیک مار با کنترل کیبورد، لمسی و افزایش تدریجی سرعت','fun','gamepad-2',['بازی مار','snake game','مار و سیب','بازی موبایل'],function(root,t){
+window.__lazyTools['snake-game']=function(root,t){
   const N=18;
   root.innerHTML=`<div class="fade"><div class="panel">
     <div class="imginfo"><span>امتیاز: <b data-score>۰</b></span><span>بهترین: <b data-best>—</b></span></div>
@@ -578,11 +625,11 @@ T('snake-game','بازی مار','Snake Game','بازی کلاسیک مار با
     if(Math.abs(dx)>Math.abs(dy))setDir(dx>0?1:-1,0);else setDir(0,dy>0?1:-1);
   },{passive:true});
   reset();
-},{g:'با دکمه «شروع بازی» مار را به حرکت در بیاورید. با کلیدهای جهت‌نما (یا دکمه‌های روی صفحه، یا کشیدن انگشت روی گوشی) مسیر را عوض کنید. با خوردن هر سیب، امتیاز می‌گیرید و سرعت کمی بیشتر می‌شود؛ به دیوار یا خودتان نخورید.',x:'امتیاز ۱۰ یعنی مار طولی برابر با ۱۳ خانه پیدا کرده — سرعت تا آن‌جا چند بار افزایش یافته است'});
+};
 
 
 
-T('game-2048','بازی ۲۰۴۸','2048 Game','بازی پازل کشویی ۲۰۴۸ — کاشی‌های یکسان را ترکیب کنید تا به ۲۰۴۸ برسید','fun','layout-grid',['۲۰۴۸','2048','بازی پازل','بازی کشویی'],function(root,t){
+window.__lazyTools['game-2048']=function(root,t){
   const N=4;
   root.innerHTML=`<div class="fade"><div class="panel">
     <div class="imginfo"><span>امتیاز: <b data-score>۰</b></span><span>بهترین: <b data-best>—</b></span></div>
@@ -699,11 +746,11 @@ T('game-2048','بازی ۲۰۴۸','2048 Game','بازی پازل کشویی ۲۰
     if(Math.abs(dx)>Math.abs(dy))move(dx>0?'right':'left');else move(dy>0?'down':'up');
   },{passive:true});
   reset();
-},{g:'با کلیدهای جهت‌نما یا کشیدن انگشت، همه کاشی‌ها را به یک سمت می‌لغزانید؛ کاشی‌های با عدد یکسان که به هم برخورد کنند با هم جمع می‌شوند. هدف رسیدن به کاشی ۲۰۴۸ است. وقتی صفحه پر شود و دیگر حرکتی ممکن نباشد، بازی تمام می‌شود.',x:'دو کاشی ۱۰۲۴ که به هم بخورند ← یک کاشی ۲۰۴۸ و برد بازی'});
+};
 
 
 
-T('rock-paper-scissors','سنگ کاغذ قیچی','Rock Paper Scissors','بازی کلاسیک سنگ کاغذ قیچی مقابل ربات با امتیاز تجمعی','fun','hand',['سنگ کاغذ قیچی','rock paper scissors','بازی مقابل ربات'],function(root,t){
+window.__lazyTools['rock-paper-scissors']=function(root,t){
   const OPTS=[['rock','سنگ','✊'],['paper','کاغذ','✋'],['scissors','قیچی','✌️']];
   const BEATS={rock:'scissors',paper:'rock',scissors:'paper'};
   root.innerHTML=`<div class="fade"><div class="panel">
@@ -734,9 +781,9 @@ T('rock-paper-scissors','سنگ کاغذ قیچی','Rock Paper Scissors','باز
       busy=false;
     },500);
   }
-},{g:'یکی از سه گزینه را انتخاب کنید؛ ربات هم‌زمان گزینه خودش را انتخاب می‌کند. سنگ قیچی را می‌شکند، قیچی کاغذ را می‌برد، کاغذ سنگ را می‌پوشاند.',x:'سنگ شما مقابل قیچی ربات ← شما می‌برید'});
+};
 
-T('reaction-time','تست زمان واکنش','Reaction Time Test','اندازه‌گیری سرعت واکنش شما بر حسب میلی‌ثانیه','fun','zap',['زمان واکنش','تست واکنش','reaction time','سرعت عکس العمل'],function(root,t){
+window.__lazyTools['reaction-time']=function(root,t){
   root.innerHTML=`<div class="fade"><div class="panel">
     <div data-box style="height:220px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--acc);color:#fff;font-size:18px;font-weight:800;text-align:center;padding:20px;user-select:none">
       برای شروع کلیک کنید
@@ -788,11 +835,11 @@ T('reaction-time','تست زمان واکنش','Reaction Time Test','انداز�
     }
   });
   showBest();
-},{g:'روی جعبه کلیک کنید تا منتظر بمانید؛ وقتی رنگ به سبز تغییر کرد، هرچه سریع‌تر دوباره کلیک کنید. اگر زودتر از موعد کلیک کنید، دور باطل می‌شود.',x:'میانگین افراد معمولاً بین ۲۰۰ تا ۲۵۰ میلی‌ثانیه است؛ زیر ۲۰۰ خیلی خوب محسوب می‌شود'});
+};
 
 
 
-T('simon-game','بازی به‌خاطرسپاری رنگ‌ها','Simon Memory Game','دنباله رنگی را به‌خاطر بسپارید و تکرار کنید؛ هر دور یک رنگ بیشتر می‌شود','fun','lightbulb',['بازی حافظه رنگی','simon','سایمون','بازی تمرکز'],function(root,t){
+window.__lazyTools['simon-game']=function(root,t){
   const COLORS=[['g','#1fa15c'],['r','#d9453f'],['y','#e0ab1f'],['b','#2f6fd1']];
   root.innerHTML=`<div class="fade"><div class="panel">
     <div class="imginfo"><span>دور: <b data-round>۰</b></span><span>بهترین: <b data-best>—</b></span></div>
@@ -853,11 +900,11 @@ T('simon-game','بازی به‌خاطرسپاری رنگ‌ها','Simon Memory 
     next();
   });
   showBest();
-},{g:'دکمه «شروع بازی» را بزنید؛ رنگ‌ها به ترتیب چشمک می‌زنند. همان ترتیب را با کلیک روی رنگ‌ها تکرار کنید. هر دور که درست تکرار کنید، یک رنگ به دنباله اضافه می‌شود.',x:'رسیدن به دور ۱۰ یعنی یک دنباله ۱۰تایی رنگی را درست حفظ کرده‌اید — سطح خوبی از تمرکز می‌خواهد'});
+};
 
 
 
-T('minesweeper','بازی مین‌یاب','Minesweeper','بازی کلاسیک مین‌یاب با سه سطح دشواری، قابل‌بازی با لمس یا ماوس','fun','bomb',['مین یاب','minesweeper','بازی مین','بازی فکری کلاسیک'],function(root,t){
+window.__lazyTools['minesweeper']=function(root,t){
   const LEVELS={easy:{n:8,mines:10,label:'آسان'},med:{n:10,mines:18,label:'متوسط'},hard:{n:12,mines:28,label:'سخت'}};
   root.innerHTML=`<div class="fade"><div class="panel">
     <div class="seg" role="tablist">
@@ -973,11 +1020,11 @@ T('minesweeper','بازی مین‌یاب','Minesweeper','بازی کلاسیک 
   }));
   $('[data-reset]',root).addEventListener('click',reset);
   reset();
-},{g:'سطح دشواری را انتخاب کنید. با تپ روی خانه‌ها، خانه باز می‌شود (اگر خالی بود، خانه‌های اطراف هم خودکار باز می‌شوند). با زدن دکمه «حالت پرچم» و سپس لمس خانه، روی مین‌های احتمالی پرچم بگذارید. اگر همه خانه‌های بدون مین را باز کنید، می‌برید.',x:'در سطح آسان ۱۰ مین در ۶۴ خانه پنهان است؛ نسبت مین حدود ۱۶٪ خانه‌هاست'});
+};
 
 
 
-T('connect-four','بازی چهار در ردیف','Connect Four','بازی چهار در ردیف مقابل ربات یا دو نفره روی یک گوشی','fun','disc',['چهار در ردیف','connect four','بازی مهره','بازی دو نفره'],function(root,t){
+window.__lazyTools['connect-four']=function(root,t){
   const COLS=7,ROWS=6;
   root.innerHTML=`<div class="fade"><div class="panel">
     <div class="seg" role="tablist">
@@ -1061,11 +1108,11 @@ T('connect-four','بازی چهار در ردیف','Connect Four','بازی چه
   }));
   $('[data-reset]',root).addEventListener('click',newRound);
   newRound();
-},{g:'روی هر ستون کلیک کنید تا مهره بیفتد. چهار مهرهٔ هم‌رنگ را در یک ردیف، ستون یا قطر کنار هم بچینید تا ببرید. مقابل ربات یا با یک دوست روی همین گوشی بازی کنید.',x:'چهار مهره قرمز قطری از پایین-چپ به بالا-راست ← برد فوری'});
+};
 
 
 
-T('breakout-game','بازی آجرشکن','Breakout Game','بازی کلاسیک آجرشکن با پدال و توپ — کنترل با ماوس، لمس یا کیبورد','fun','layers',['آجرشکن','بازی توپ و پدال','breakout','arkanoid'],function(root,t){
+window.__lazyTools['breakout-game']=function(root,t){
   root.innerHTML=`<div class="fade"><div class="panel">
     <div class="imginfo"><span>امتیاز: <b data-score>۰</b></span><span>جان: <b data-lives>۳</b></span><span>بهترین: <b data-best>—</b></span></div>
     <div style="display:flex;justify-content:center;margin:14px 0">
@@ -1186,7 +1233,7 @@ T('breakout-game','بازی آجرشکن','Breakout Game','بازی کلاسیک
   $('[data-reset]',root).addEventListener('click',reset);
   reset();
   raf=requestAnimationFrame(step);
-},{g:'پدال را با ماوس، انگشت یا کلیدهای چپ/راست زیر توپ حرکت دهید. با کلیک یا کلید Space توپ را پرتاب کنید. با برخورد به آجرها آن‌ها را بشکنید و امتیاز بگیرید؛ اگر توپ از زیر پدال رد شود یک جان کم می‌شود.',x:'شکستن همه ۲۴ آجر در این نسخه ← ۲۴۰ امتیاز و برد بازی'});
+};
 
 
 
@@ -1203,7 +1250,7 @@ const HANGMAN_BANK=[
 ['تئاتر','هنر'],['گیتار','ساز موسیقی'],['پیانو','ساز موسیقی']
 ];
 
-T('hangman-game','بازی دار (حدس کلمه)','Hangman Word Game','حرف به حرف کلمه را حدس بزنید؛ با ۶ اشتباه، بازی تمام می‌شود','fun','spell-check',['بازی دار','حدس کلمه','hangman','بازی حروف'],function(root,t){
+window.__lazyTools['hangman-game']=function(root,t){
   const ALPHA=['ا','ب','پ','ت','ث','ج','چ','ح','خ','د','ذ','ر','ز','ژ','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ک','گ','ل','م','ن','و','ه','ی'];
   const STAGES=[
     '',
@@ -1268,6 +1315,6 @@ T('hangman-game','بازی دار (حدس کلمه)','Hangman Word Game','حرف
   }
   $('[data-reset]',root).addEventListener('click',newGame);
   newGame();
-},{g:'یک حرف فارسی از جدول پایین انتخاب کنید. اگر در کلمه بود، جایش نشان داده می‌شود؛ اگر نبود، یک اشتباه ثبت می‌شود و قسمتی از شکل دار کشیده می‌شود. با ۶ اشتباه می‌بازید؛ قبل از آن کل کلمه را حدس بزنید تا ببرید.',x:'دستهٔ «میوه» ← کلمه‌ای ۵ حرفی مثل «گیلاس» را با حدس زدن حروف ا، گ، ی، ل، س پیدا می‌کنید'});
+};
 
 

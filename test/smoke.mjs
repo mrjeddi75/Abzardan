@@ -91,14 +91,15 @@ console.log('آزمون‌ها');
   ok('دستهٔ آزمون در کاتالوگ هست', /\{id:'quiz',name:'آزمون',/.test(html));
   ok('پنج آزمون در دستهٔ آزمون ثبت شده‌اند', inQuizCat.length === 5 && Object.keys(quizTools).every((id) => inQuizCat.includes(id)), inQuizCat.join(', '));
   ok('آزمون شخصیت موجود در سرگرمی دست‌نخورده مانده', tools.includes('personality-quiz'));
+  const quizChunk = read('src/chunks/quiz.js');
   for (const [id, count] of Object.entries(quizTools)) {
     const line = html.split('\n').find((l) => l.trimStart().startsWith(`T('${id}'`)) || '';
     ok(`${id}: تعداد ${count} سؤال در متن ابزار اعلام شده`, line.includes(toFa(count)));
-    const bank = html.match(new RegExp(`const ${bankNames[id]}\\s*=\\s*\\[([\\s\\S]*?)\\n\\];`));
+    const bank = quizChunk.match(new RegExp(`const ${bankNames[id]}\\s*=\\s*\\[([\\s\\S]*?)\\n\\];`));
     const found = bank ? (bank[1].match(/\{ q:/g) || []).length : 0;
     ok(`بانک ${id} دقیقاً ${count} سؤال دارد`, found === count, `یافت شد: ${found}`);
   }
-  ok('پاسخنامه پس از نتیجه در موتور آزمون هست', html.includes('quizKey(') && html.includes('quiz-keybox'));
+  ok('پاسخنامه پس از نتیجه در موتور آزمون هست', quizChunk.includes('quizKey(') && quizChunk.includes('r.key') && quizChunk.includes('quiz-keybox'));
   ok('همرسانی نتیجه در موتور آزمون هست', html.includes('data-share'));
 }
 
@@ -107,7 +108,8 @@ console.log('چانک‌های تنبل');
   const chunkMap = manifest.chunks || {};
   const registered = [...html.matchAll(/lazyTool\('([a-z]+)'\)/g)].map((m) => m[1]);
   ok('هر lazyTool به یک چانک شناخته‌شده اشاره می‌کند', registered.every((c) => chunkMap[c]), registered.join(', '));
-  ok('چانک فاکتور و تصویر ثبت شده‌اند', Boolean(chunkMap.invoice && chunkMap.image));
+  ok('چانک فاکتور، تصویر، آزمون، دستورات و سرگرمی ثبت شده‌اند', ['invoice', 'image', 'quiz', 'cmd', 'fun'].every((c) => chunkMap[c]));
+  ok('فایل چانک آزمون/دستورات/سرگرمی در assets ساخته شده', ['quiz', 'cmd', 'fun'].every((c) => read(`assets/js/chunk-${c}.js`).length > 1000));
   const lazyIds = new Set([...html.matchAll(/T\('([a-z0-9-]+)'[^\n]*?lazyTool\('/g)].map((m) => m[1]));
   ok('ابزارهای چانکی با mount تنبل ثبت شده‌اند', lazyIds.size >= 6, [...lazyIds].join(', '));
   for (const [name, file] of Object.entries(chunkMap)) {

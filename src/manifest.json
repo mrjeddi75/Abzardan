@@ -6,8 +6,8 @@
     "03-hash.js",
     "04-catalog.js",
     "05-form-factory.js",
-    "06-kernels.js",
     "06-fiscal.js",
+    "06-kernels.js",
     "07-lazy.js",
     "10-tools-calc.js",
     "11-tools-convert.js",
@@ -21,13 +21,8 @@
     "19-extras-util.js",
     "20-extras-calc.js",
     "21-tools-image.js",
-    "21-fun-data.js",
-    "22-extras-fun.js",
     "23-extras-acc.js",
-    "24-extras-cmd.js",
-    "26-quiz-engine.js",
-    "27-quiz-data.js",
-    "28-tools-quiz.js",
+    "29-registry-lazy.js",
     "40-registry-cleanup.js",
     "41-search.js",
     "42-pages.js",
@@ -41,6 +36,9 @@
   },
   "chunks": {
     "image": "image.js",
-    "invoice": "invoice.js"
+    "invoice": "invoice.js",
+    "quiz": "quiz.js",
+    "cmd": "cmd.js",
+    "fun": "fun.js"
   }
 }
