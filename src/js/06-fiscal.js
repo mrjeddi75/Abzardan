@@ -10,3 +10,46 @@ const FISCAL_YEARS={
 const FISCAL_LATEST=Math.max(...Object.keys(FISCAL_YEARS).map(Number));
 const fiscalYear=jy=>FISCAL_YEARS[jy]||FISCAL_YEARS[FISCAL_LATEST];
 const FISCAL_OPTS=()=>Object.keys(FISCAL_YEARS).map(Number).sort((a,b)=>b-a).map(y=>[String(y),'سال '+faD(y)]);
+
+/* ==================== هسته‌های محاسباتی مالی (مشترک بین ابزارها و تست عددی) ==================== */
+function calcSalaryTax(salary,exemption){
+  let remaining=Math.max(0,salary-exemption);
+  const bands=[[1,10],[1,15],[2,20],[2,25],[Infinity,30]];
+  let tax=0;const rows=[];
+  for(const[mult,rate] of bands){
+    if(remaining<=0)break;
+    const bandSize=mult===Infinity?remaining:exemption*mult;
+    const amt=Math.min(remaining,bandSize);
+    const t=amt*rate/100;
+    tax+=t;remaining-=amt;
+    if(amt>0)rows.push({rate,amt,tax:t});
+  }
+  return{tax,net:salary-tax,rows};
+}
+function calcSeveranceEidi({salary,years=0,months=0,eidiMonths=2,workDays=365,eidiCap=null}){
+  const yrs=(years||0)+((months||0)/12);
+  const sanavat=salary*yrs;
+  const eidiFull=salary*eidiMonths;
+  const wd=workDays===null?365:Math.min(365,Math.max(0,workDays));
+  let eidi=eidiFull*(wd/365);
+  if(eidiCap!==null&&eidiCap>0)eidi=Math.min(eidi,eidiCap);
+  return{sanavat,eidi,total:sanavat+eidi};
+}
+function calcInstallment(p,rPct,n){
+  const i=rPct/100/12;
+  const pay=i===0?p/n:p*i*Math.pow(1+i,n)/(Math.pow(1+i,n)-1);
+  const total=pay*n;
+  return{pay,total,profit:total-p,monthlyRate:i};
+}
+function calcInvoiceTotals(lines,vatPct){
+  let sub=0,disc=0;
+  const out=lines.map(l=>{
+    const qty=+l.qty||0,price=+l.price||0,d=+l.disc||0;
+    const line=Math.max(0,qty*price-d);
+    if(qty*price>0){sub+=qty*price;disc+=d}
+    return{qty,price,disc:d,line};
+  });
+  const taxable=Math.max(0,sub-disc);
+  const vat=taxable*(+vatPct||0)/100;
+  return{lines:out,subtotal:sub,discount:disc,taxable,vat,grand:taxable+vat};
+}

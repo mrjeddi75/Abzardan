@@ -186,9 +186,8 @@ T('installment-calculator','محاسبه قسط وام','Loan Calculator','مح�
   compute(v){
     if(v.p===null||v.r===null||v.n===null)return null;
     if(v.p<=0||v.n<1||v.n>600||v.r<0)throw new Error('مقادیر واردشده معتبر نیستند.');
-    const i=v.r/100/12;
-    const pay=i===0?v.p/v.n:v.p*i*Math.pow(1+i,v.n)/(Math.pow(1+i,v.n)-1);
-    const total=pay*v.n,profit=total-v.p;
+    const ki=calcInstallment(v.p,v.r,v.n);
+    const i=ki.monthlyRate,pay=ki.pay,total=ki.total,profit=ki.profit;
     const rows=[];
     let bal=v.p;
     for(let m=1;m<=Math.min(v.n,120);m++){

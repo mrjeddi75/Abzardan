@@ -171,21 +171,16 @@ window.__lazyTools['invoice-generator'] = function (root, t) {
     $('[data-date]', root).textContent = g('iv2Date') ? faD(g('iv2Date')) : '—';
     $('[data-pay]', root).textContent = g('iv2Pay') || '—';
 
-    let sub = 0, disc = 0, listed = 0;
-    $('[data-outrows]', root).innerHTML = rows.map((r, i) => {
-      const qty = pnum(r.qty) || 0, price = pnum(r.price) || 0, d = pnum(r.disc) || 0;
-      const line = Math.max(0, qty * price - d);
-      if (qty * price > 0) { listed++; sub += qty * price; disc += d; }
-      return `<tr><td class="c-no">${faD(i + 1)}</td><td class="c-desc">${esc(r.name) || '—'}</td>
-        <td class="c-qty">${fmt(qty, 2)}</td><td class="c-unit">${esc(r.unit || '')}</td>
-        <td class="c-price">${fmt(price, 0)}</td><td class="c-disc">${d ? fmt(d, 0) : '—'}</td>
-        <td class="c-sum">${fmt(line, 0)}</td></tr>`;
-    }).join('');
-
-    const taxable = Math.max(0, sub - disc);
     const vatPct = Math.max(0, pnum(g('iv2Vat')) ?? 0);
-    const vat = taxable * vatPct / 100;
-    const grand = taxable + vat;
+    const totals = calcInvoiceTotals(rows.map(r => ({ qty: pnum(r.qty) || 0, price: pnum(r.price) || 0, disc: pnum(r.disc) || 0 })), vatPct);
+    const sub = totals.subtotal, disc = totals.discount, taxable = totals.taxable, vat = totals.vat, grand = totals.grand;
+    $('[data-outrows]', root).innerHTML = rows.map((r, i) => {
+      const t = totals.lines[i];
+      return `<tr><td class="c-no">${faD(i + 1)}</td><td class="c-desc">${esc(r.name) || '—'}</td>
+        <td class="c-qty">${fmt(t.qty, 2)}</td><td class="c-unit">${esc(r.unit || '')}</td>
+        <td class="c-price">${fmt(t.price, 0)}</td><td class="c-disc">${t.disc ? fmt(t.disc, 0) : '—'}</td>
+        <td class="c-sum">${fmt(t.line, 0)}</td></tr>`;
+    }).join('');
 
     $('[data-subtotal]', root).textContent = fmt(sub, 0);
     $('[data-discount]', root).textContent = fmt(disc, 0);

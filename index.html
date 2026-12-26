@@ -695,7 +695,7 @@ const $=(s,el=document)=>el.querySelector(s);
 const $$=(s,el=document)=>[...el.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=n=>`<svg class="icon"><use href="#i-${n}"></use></svg>`;
-const APP_VER='8.4.5';
+const APP_VER='8.4.6';
 const store={
   get(k,d){try{const v=localStorage.getItem('abzarak:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('abzarak:'+k,JSON.stringify(v))}catch(e){}}
@@ -1188,6 +1188,49 @@ const FISCAL_YEARS={
 const FISCAL_LATEST=Math.max(...Object.keys(FISCAL_YEARS).map(Number));
 const fiscalYear=jy=>FISCAL_YEARS[jy]||FISCAL_YEARS[FISCAL_LATEST];
 const FISCAL_OPTS=()=>Object.keys(FISCAL_YEARS).map(Number).sort((a,b)=>b-a).map(y=>[String(y),'سال '+faD(y)]);
+
+/* ==================== هسته‌های محاسباتی مالی (مشترک بین ابزارها و تست عددی) ==================== */
+function calcSalaryTax(salary,exemption){
+  let remaining=Math.max(0,salary-exemption);
+  const bands=[[1,10],[1,15],[2,20],[2,25],[Infinity,30]];
+  let tax=0;const rows=[];
+  for(const[mult,rate] of bands){
+    if(remaining<=0)break;
+    const bandSize=mult===Infinity?remaining:exemption*mult;
+    const amt=Math.min(remaining,bandSize);
+    const t=amt*rate/100;
+    tax+=t;remaining-=amt;
+    if(amt>0)rows.push({rate,amt,tax:t});
+  }
+  return{tax,net:salary-tax,rows};
+}
+function calcSeveranceEidi({salary,years=0,months=0,eidiMonths=2,workDays=365,eidiCap=null}){
+  const yrs=(years||0)+((months||0)/12);
+  const sanavat=salary*yrs;
+  const eidiFull=salary*eidiMonths;
+  const wd=workDays===null?365:Math.min(365,Math.max(0,workDays));
+  let eidi=eidiFull*(wd/365);
+  if(eidiCap!==null&&eidiCap>0)eidi=Math.min(eidi,eidiCap);
+  return{sanavat,eidi,total:sanavat+eidi};
+}
+function calcInstallment(p,rPct,n){
+  const i=rPct/100/12;
+  const pay=i===0?p/n:p*i*Math.pow(1+i,n)/(Math.pow(1+i,n)-1);
+  const total=pay*n;
+  return{pay,total,profit:total-p,monthlyRate:i};
+}
+function calcInvoiceTotals(lines,vatPct){
+  let sub=0,disc=0;
+  const out=lines.map(l=>{
+    const qty=+l.qty||0,price=+l.price||0,d=+l.disc||0;
+    const line=Math.max(0,qty*price-d);
+    if(qty*price>0){sub+=qty*price;disc+=d}
+    return{qty,price,disc:d,line};
+  });
+  const taxable=Math.max(0,sub-disc);
+  const vat=taxable*(+vatPct||0)/100;
+  return{lines:out,subtotal:sub,discount:disc,taxable,vat,grand:taxable+vat};
+}
 
 /* ==================== بارگذاری تنبل ابزارهای سنگین ==================== */
 /* هر ابزار سنگین (فاکتور، ویرایش عکس) بدنه‌اش در یک فایل جدا می‌ماند و
@@ -2408,9 +2451,8 @@ T('installment-calculator','محاسبه قسط وام','Loan Calculator','مح�
   compute(v){
     if(v.p===null||v.r===null||v.n===null)return null;
     if(v.p<=0||v.n<1||v.n>600||v.r<0)throw new Error('مقادیر واردشده معتبر نیستند.');
-    const i=v.r/100/12;
-    const pay=i===0?v.p/v.n:v.p*i*Math.pow(1+i,v.n)/(Math.pow(1+i,v.n)-1);
-    const total=pay*v.n,profit=total-v.p;
+    const ki=calcInstallment(v.p,v.r,v.n);
+    const i=ki.monthlyRate,pay=ki.pay,total=ki.total,profit=ki.profit;
     const rows=[];
     let bal=v.p;
     for(let m=1;m<=Math.min(v.n,120);m++){
@@ -3354,12 +3396,8 @@ T('severance-eidi','محاسبه سنوات و عیدی','Severance & Eid Bonus'
     if(v.salary===null)return null;
     if(v.salary<=0)throw new Error('حقوق باید مثبت باشد.');
     const yrs=(v.years||0)+((v.months||0)/12);
-    const sanavat=v.salary*yrs;
-    const eidiFull=v.salary*parseFloat(v.eidiMonths);
-    const wd=v.workDays===null?365:Math.min(365,Math.max(0,v.workDays));
-    let eidi=eidiFull*(wd/365);
-    if(v.eidiCap!==null&&v.eidiCap>0)eidi=Math.min(eidi,v.eidiCap);
-    const total=sanavat+eidi;
+    const k=calcSeveranceEidi({salary:v.salary,years:v.years||0,months:v.months||0,eidiMonths:parseFloat(v.eidiMonths),workDays:v.workDays,eidiCap:v.eidiCap});
+    const sanavat=k.sanavat,eidi=k.eidi,total=k.total;
     return{
       html:`جمع سنوات و عیدی: ${fmt(total,0)} <span style="font-size:13px;color:var(--muted);font-weight:500">تومان</span>`,
       copy:String(Math.round(total)),
@@ -3385,18 +3423,9 @@ T('salary-tax','محاسبه مالیات حقوق','Salary Income Tax','محا�
   compute(v){
     if(v.salary===null||v.exemption===null)return null;
     if(v.salary<0||v.exemption<0)throw new Error('مقادیر باید مثبت باشند.');
-    let remaining=Math.max(0,v.salary-v.exemption);
-    const bands=[[1,10],[1,15],[2,20],[2,25],[Infinity,30]];
-    let tax=0;const rows=[];
-    for(const[mult,rate] of bands){
-      if(remaining<=0)break;
-      const bandSize=mult===Infinity?remaining:v.exemption*mult;
-      const amt=Math.min(remaining,bandSize);
-      const t=amt*rate/100;
-      tax+=t;remaining-=amt;
-      if(amt>0)rows.push([`${faD(rate)}٪`,fmt(amt,0),fmt(t,0)]);
-    }
-    const net=v.salary-tax;
+    const kt=calcSalaryTax(v.salary,v.exemption);
+    const tax=kt.tax,net=kt.net;
+    const rows=kt.rows.map(r=>[`${faD(r.rate)}٪`,fmt(r.amt,0),fmt(r.tax,0)]);
     return{
       html:`مالیات ماهانه: ${fmt(tax,0)} <span style="font-size:13px;color:var(--muted);font-weight:500">تومان</span>`,
       copy:String(Math.round(tax)),

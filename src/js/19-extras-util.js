@@ -21,12 +21,8 @@ T('severance-eidi','محاسبه سنوات و عیدی','Severance & Eid Bonus'
     if(v.salary===null)return null;
     if(v.salary<=0)throw new Error('حقوق باید مثبت باشد.');
     const yrs=(v.years||0)+((v.months||0)/12);
-    const sanavat=v.salary*yrs;
-    const eidiFull=v.salary*parseFloat(v.eidiMonths);
-    const wd=v.workDays===null?365:Math.min(365,Math.max(0,v.workDays));
-    let eidi=eidiFull*(wd/365);
-    if(v.eidiCap!==null&&v.eidiCap>0)eidi=Math.min(eidi,v.eidiCap);
-    const total=sanavat+eidi;
+    const k=calcSeveranceEidi({salary:v.salary,years:v.years||0,months:v.months||0,eidiMonths:parseFloat(v.eidiMonths),workDays:v.workDays,eidiCap:v.eidiCap});
+    const sanavat=k.sanavat,eidi=k.eidi,total=k.total;
     return{
       html:`جمع سنوات و عیدی: ${fmt(total,0)} <span style="font-size:13px;color:var(--muted);font-weight:500">تومان</span>`,
       copy:String(Math.round(total)),
@@ -52,18 +48,9 @@ T('salary-tax','محاسبه مالیات حقوق','Salary Income Tax','محا�
   compute(v){
     if(v.salary===null||v.exemption===null)return null;
     if(v.salary<0||v.exemption<0)throw new Error('مقادیر باید مثبت باشند.');
-    let remaining=Math.max(0,v.salary-v.exemption);
-    const bands=[[1,10],[1,15],[2,20],[2,25],[Infinity,30]];
-    let tax=0;const rows=[];
-    for(const[mult,rate] of bands){
-      if(remaining<=0)break;
-      const bandSize=mult===Infinity?remaining:v.exemption*mult;
-      const amt=Math.min(remaining,bandSize);
-      const t=amt*rate/100;
-      tax+=t;remaining-=amt;
-      if(amt>0)rows.push([`${faD(rate)}٪`,fmt(amt,0),fmt(t,0)]);
-    }
-    const net=v.salary-tax;
+    const kt=calcSalaryTax(v.salary,v.exemption);
+    const tax=kt.tax,net=kt.net;
+    const rows=kt.rows.map(r=>[`${faD(r.rate)}٪`,fmt(r.amt,0),fmt(r.tax,0)]);
     return{
       html:`مالیات ماهانه: ${fmt(tax,0)} <span style="font-size:13px;color:var(--muted);font-weight:500">تومان</span>`,
       copy:String(Math.round(tax)),
