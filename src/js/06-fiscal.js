@@ -53,3 +53,23 @@ function calcInvoiceTotals(lines,vatPct){
   const vat=taxable*(+vatPct||0)/100;
   return{lines:out,subtotal:sub,discount:disc,taxable,vat,grand:taxable+vat};
 }
+
+/* ==================== واحدهای سنتی و تبدیل تومان/ریال ==================== */
+const TRAD_UNITS={
+  kharvar:{name:'خروار',dim:'weight',g:300000},
+  man:{name:'من (تبریز)',dim:'weight',g:3000},
+  sir:{name:'سیر',dim:'weight',g:75},
+  mesghal:{name:'مثقال',dim:'weight',g:4.6083},
+  ghirat:{name:'قیراط',dim:'weight',g:0.2},
+  kg:{name:'کیلوگرم',dim:'weight',g:1000},
+  gram:{name:'گرم',dim:'weight',g:1},
+  toman:{name:'تومان',dim:'money',rial:10},
+  rial:{name:'ریال',dim:'money',rial:1}
+};
+function convertTraditional(value,from,to){
+  const f=TRAD_UNITS[from],t=TRAD_UNITS[to];
+  if(!f||!t)throw new Error('واحد نامعتبر است.');
+  if(f.dim!==t.dim)throw new Error('تبدیل وزن به پول ممکن نیست؛ از یک دسته (وزن یا پول) انتخاب کنید.');
+  if(f.dim==='weight')return value*f.g/t.g;
+  return value*f.rial/t.rial;
+}

@@ -269,3 +269,30 @@ T('mobile-operator','تشخیص اپراتور و پیش‌شماره موبای
     };
   }
 }),{g:'شماره موبایل را با یا بدون ۰ و +۹۸ وارد کنید؛ اپراتور و پیش‌شمارهٔ ۴ رقمی نمایش داده می‌شود. فهرست پیش‌شماره‌ها بر اساس محدوده‌های رایج همراه اول، ایرانسل و رایتل است؛ پیش‌شماره‌های تازه‌تر ممکن است به‌روزرسانی لازم داشته باشند.',x:'۰۹۱۲۱۲۳۴۵۶۷ ← همراه اول، پیش‌شماره ۰۹۱۲'});
+
+T('traditional-units','مبدل واحدهای سنتی و تومان/ریال','Traditional Units & Toman/Rial','تبدیل من، سیر، خروار، مثقال و قیراط به کیلوگرم/گرم و تبدیل تومان به ریال','util','scale',['واحد سنتی','من','سیر','خروار','مثقال','قیراط','تومان','ریال','تبدیل واحد'],formTool({live:true,
+  fields:[
+    {k:'v',label:'مقدار',v:'1',num:true,ph:'مثلاً ۲'},
+    {k:'from',label:'از واحد',opts:Object.entries(TRAD_UNITS).map(([k,u])=>[k,u.name]),v:'man'},
+    {k:'to',label:'به واحد',opts:Object.entries(TRAD_UNITS).map(([k,u])=>[k,u.name]),v:'kg'},
+    {k:'money',label:'مبلغ پول (برای تبدیل تومان/ریال)',v:'',num:true,unit:'تومان',hint:'این فیلد جداگانه تومان را به ریال و برعکس نشان می‌دهد'}
+  ],
+  compute(v){
+    if(v.v===null)return null;
+    if(v.v<0)throw new Error('مقدار نمی‌تواند منفی باشد.');
+    const f=TRAD_UNITS[v.from],t=TRAD_UNITS[v.to];
+    if(!f||!t)return null;
+    const out=convertTraditional(v.v,v.from,v.to);
+    const rows=Object.entries(TRAD_UNITS).filter(([k,u])=>u.dim===f.dim).map(([k,u])=>[u.name,fmt(convertTraditional(v.v,v.from,k),4)]);
+    const moneyOut=v.money!==null&&v.money>=0?[['تومان',fmt(v.money,0)+' تومان'],['ریال',fmt(v.money*10,0)+' ریال']]:null;
+    const subs=[];
+    if(moneyOut)subs.push(`${fmt(v.money,0)} تومان = ${fmt(v.money*10,0)} ریال`);
+    return{
+      html:`${fmt(out,4)} <span style="font-size:13px;color:var(--muted);font-weight:500">${t.name}</span>`,
+      copy:`${v.v} ${f.name} = ${+out.toPrecision(10)} ${t.name}`,
+      sub:subs.join(' — ')||`${fmt(v.v,4)} ${f.name} = ${fmt(out,4)} ${t.name}`,
+      table:[['واحد','مقدار بر حسب آن واحد'],...rows,...(moneyOut?[['—','—'],...moneyOut]:[])],
+      hist:`${v.v} ${v.from} → ${+out.toPrecision(10)} ${v.to}`
+    };
+  }
+}),{g:'واحد را انتخاب کنید و مقدار را بنویسید؛ جدول همهٔ واحدهای همان دسته را نشان می‌دهد. تعریف‌های استفاده‌شده: من تبریز = ۳ کیلوگرم، سیر = ۷۵ گرم، خروار = ۱۰۰ من (۳۰۰ کیلوگرم)، مثقال = ۴٫۶۰۸۳ گرم، قیراط = ۰٫۲ گرم و ۱ تومان = ۱۰ ریال. در بازارهای محلی، «من» و «سیر» در شهرها کمی متفاوت‌اند؛ اگر قرارداد شما تعریف دیگری دارد همان را مبنا بگیرید.',x:'۱ خروار = ۳۰۰ کیلوگرم؛ ۱۰۰٬۰۰۰ تومان = ۱٬۰۰۰٬۰۰۰ ریال'});

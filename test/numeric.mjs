@@ -89,6 +89,22 @@ console.log('جمع‌های فاکتور');
   ok('بدون مالیات: جمع کل = ۷۵۰٬۰۰۰', near(noVat.grand, 750000) && near(noVat.vat, 0));
 }
 
+console.log('واحدهای سنتی و تومان/ریال');
+{
+  const { convertTraditional } = ctx;
+  ok('۱ من = ۳ کیلوگرم', near(convertTraditional(1, 'man', 'kg'), 3));
+  ok('۱ خروار = ۳۰۰ کیلوگرم', near(convertTraditional(1, 'kharvar', 'kg'), 300));
+  ok('۱ من = ۴۰ سیر', near(convertTraditional(1, 'man', 'sir'), 40));
+  ok('۱ سیر = ۷۵ گرم', near(convertTraditional(1, 'sir', 'gram'), 75));
+  ok('۱ مثقال = ۴٫۶۰۸۳ گرم', near(convertTraditional(1, 'mesghal', 'gram'), 4.6083));
+  ok('۱ قیراط = ۰٫۲ گرم', near(convertTraditional(1, 'ghirat', 'gram'), 0.2));
+  ok('۱۰۰٬۰۰۰ تومان = ۱٬۰۰۰٬۰۰۰ ریال', near(convertTraditional(100000, 'toman', 'rial'), 1000000));
+  ok('۱٬۰۰۰٬۰۰۰ ریال = ۱۰۰٬۰۰۰ تومان', near(convertTraditional(1000000, 'rial', 'toman'), 100000));
+  let threw = false;
+  try { convertTraditional(1, 'man', 'toman'); } catch (e) { threw = true; }
+  ok('تبدیل وزن به پول خطا می‌دهد', threw);
+}
+
 console.log('جدول ارقام سالانه');
 {
   ok('سال ۱۴۰۴: معافیت ماهانه ۲۴٬۰۰۰٬۰۰۰ و سقف عیدی ۳۱٬۱۷۲٬۹۰۴',
