@@ -559,3 +559,16 @@ footer{border-top:1px solid var(--line);margin-top:40px;background:var(--card)}
   #printArea table.tbl td,#printArea table.tbl th{color:#222}
   #printArea .tool-head .favbtn,#printArea .favbtn{display:none!important}
 }
+
+/* ==================== نوار پایین موبایل ==================== */
+#mnav{display:none}
+@media(max-width:900px){
+  #mnav{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:60;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px -14px rgba(0,0,0,.35)}
+  #mnav a,#mnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:10px;font-size:11px;font-weight:600;color:var(--muted);padding:4px 2px}
+  #mnav svg{width:20px;height:20px}
+  #mnav .on{color:var(--acc);background:var(--acc-soft)}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  #toasts{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+}
+@media print{#mnav{display:none!important}}

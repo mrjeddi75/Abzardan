@@ -15,12 +15,14 @@ function render(scroll){
     const h=qIdx<0?rawHash:rawHash.slice(0,qIdx);
     const parts=h.split('/').filter(Boolean);
     $$('#hdr [data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav==='/'+parts.slice(0,2).join('/')));
+    $$('#mnav [data-mnav]').forEach(a=>a.classList.toggle('on',a.dataset.mnav==='/'?parts.length===0:parts[0]===a.dataset.mnav.slice(1)));
     if(scroll)window.scrollTo(0,0);
     if(!parts.length)homePage();
     else if(parts[0]==='c'&&parts[1]&&CAT(parts[1]).id===parts[1])categoryPage(CAT(parts[1]));
     else if(parts[0]==='t'&&parts[1]&&byId(parts[1]))toolPage(byId(parts[1]));
     else if(parts[0]==='f')favoritesPage();
     else if(parts[0]==='p')staticPage(parts[1]||'about');
+    else if(parts[0]==='search'){homePage();setTimeout(()=>{if(typeof openSearch==='function')openSearch()},40)}
     else homePage();
   }catch(err){
     ok=false;

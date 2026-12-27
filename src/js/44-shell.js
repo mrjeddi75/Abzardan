@@ -73,6 +73,9 @@ function initChrome(){
   });
   $('#themeBtn').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
   $('#menuBtn').addEventListener('click',openDrawer);
+  const mCats=$('[data-mnav-cats]'),mSearch=$('[data-mnav-search]');
+  if(mCats)mCats.addEventListener('click',openDrawer);
+  if(mSearch)mSearch.addEventListener('click',openSearch);
   const offlineBar=$('#offlineBar');
   const syncOnline=()=>{offlineBar.hidden=navigator.onLine};
   window.addEventListener('online',syncOnline);window.addEventListener('offline',syncOnline);
