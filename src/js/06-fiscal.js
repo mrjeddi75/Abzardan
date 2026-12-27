@@ -80,3 +80,18 @@ function calcLeaveBalance(annualDays,totalDaysWorked,usedDays=0){
   const remaining=accrued-(+usedDays||0);
   return{accrued,used:+usedDays||0,remaining};
 }
+
+/* محاسبهٔ پلکانی: tiers = [{upto: سقف تجمعی, rate: نرخ}]؛ آخری upto: Infinity */
+function calcTiered(usage,tiers){
+  let total=0,prev=0;const rows=[];
+  const u=Math.max(0,+usage||0);
+  for(const t of tiers){
+    if(u<=prev)break;
+    const to=Math.min(u,t.upto);
+    const amount=to-prev;
+    const cost=amount*(+t.rate||0);
+    if(amount>0){rows.push({from:prev,to,amount,rate:+t.rate||0,cost});total+=cost}
+    prev=to;
+  }
+  return{total,rows};
+}

@@ -89,6 +89,18 @@ console.log('جمع‌های فاکتور');
   ok('بدون مالیات: جمع کل = ۷۵۰٬۰۰۰', near(noVat.grand, 750000) && near(noVat.vat, 0));
 }
 
+console.log('قبض پلکانی برق و گاز');
+{
+  const { calcTiered } = ctx;
+  const el = calcTiered(250, [{ upto: 100, rate: 140 }, { upto: 200, rate: 162 }, { upto: 300, rate: 210 }, { upto: 400, rate: 300 }, { upto: 500, rate: 500 }, { upto: Infinity, rate: 800 }]);
+  ok('برق ۲۵۰ کیلووات‌ساعت → ۴۰٬۷۰۰ تومان', near(el.total, 40700));
+  ok('سه پله در جدول برق', el.rows.length === 3 && near(el.rows[2].amount, 50));
+  const gas = calcTiered(300, [{ upto: 65, rate: 305 }, { upto: 130, rate: 915 }, { upto: 195, rate: 3600 }, { upto: Infinity, rate: 30000 }]);
+  ok('گاز ۳۰۰ مترمکعب → ۳٬۴۶۳٬۳۰۰ تومان', near(gas.total, 3463300));
+  const zero = calcTiered(0, [{ upto: 100, rate: 140 }]);
+  ok('مصرف صفر → هزینهٔ صفر', zero.total === 0 && zero.rows.length === 0);
+}
+
 console.log('ماندهٔ مرخصی استحقاقی');
 {
   const { calcLeaveBalance } = ctx;

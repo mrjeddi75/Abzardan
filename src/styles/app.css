@@ -205,8 +205,10 @@ section{padding:var(--s6) 0}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s5);box-shadow:var(--shadow)}
 @media(max-width:640px){.panel{padding:var(--s4)}}
-.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-@media(max-width:640px){.fgrid{grid-template-columns:1fr}}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+@media(max-width:640px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.field{min-width:0}
+.field .iwrap{min-width:0}
 .field{display:flex;flex-direction:column;gap:6px}
 .field.full{grid-column:1/-1}
 .field label{font-size:12.5px;font-weight:600;color:var(--muted)}
