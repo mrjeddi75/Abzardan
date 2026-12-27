@@ -89,6 +89,19 @@ console.log('جمع‌های فاکتور');
   ok('بدون مالیات: جمع کل = ۷۵۰٬۰۰۰', near(noVat.grand, 750000) && near(noVat.vat, 0));
 }
 
+console.log('ماندهٔ مرخصی استحقاقی');
+{
+  const { calcLeaveBalance } = ctx;
+  const a = calcLeaveBalance(26, 365, 0);
+  ok('یک سال کامل با سهمیهٔ ۲۶ روز → ۲۶ روز', near(a.accrued, 26));
+  const b = calcLeaveBalance(26, 365, 10);
+  ok('یک سال با ۱۰ روز استفاده → ۱۶ روز مانده', near(b.remaining, 16));
+  const c = calcLeaveBalance(26, 365 * 10, 100);
+  ok('ده سال کامل با ۱۰۰ روز استفاده → ۱۶۰ روز مانده', near(c.remaining, 160));
+  const d = calcLeaveBalance(26, 182.625, 0);
+  ok('نیم‌سال → ۱۳ روز انباشته', near(d.accrued, 13));
+}
+
 console.log('واحدهای سنتی و تومان/ریال');
 {
   const { convertTraditional } = ctx;

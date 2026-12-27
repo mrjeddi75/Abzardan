@@ -73,3 +73,10 @@ function convertTraditional(value,from,to){
   if(f.dim==='weight')return value*f.g/t.g;
   return value*f.rial/t.rial;
 }
+
+/* ماندهٔ مرخصی استحقاقی بر پایهٔ سابقه: annualDays روز در سال (۳۶۵ روز) */
+function calcLeaveBalance(annualDays,totalDaysWorked,usedDays=0){
+  const accrued=(+annualDays||0)*(+totalDaysWorked||0)/365;
+  const remaining=accrued-(+usedDays||0);
+  return{accrued,used:+usedDays||0,remaining};
+}

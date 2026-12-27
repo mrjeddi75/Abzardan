@@ -296,3 +296,55 @@ T('traditional-units','مبدل واحدهای سنتی و تومان/ریال',
     };
   }
 }),{g:'واحد را انتخاب کنید و مقدار را بنویسید؛ جدول همهٔ واحدهای همان دسته را نشان می‌دهد. تعریف‌های استفاده‌شده: من تبریز = ۳ کیلوگرم، سیر = ۷۵ گرم، خروار = ۱۰۰ من (۳۰۰ کیلوگرم)، مثقال = ۴٫۶۰۸۳ گرم، قیراط = ۰٫۲ گرم و ۱ تومان = ۱۰ ریال. در بازارهای محلی، «من» و «سیر» در شهرها کمی متفاوت‌اند؛ اگر قرارداد شما تعریف دیگری دارد همان را مبنا بگیرید.',x:'۱ خروار = ۳۰۰ کیلوگرم؛ ۱۰۰٬۰۰۰ تومان = ۱٬۰۰۰٬۰۰۰ ریال'});
+
+function addJalaliYears(d,n){
+  let jy=d.jy+n,jm=d.jm,jd=d.jd;
+  if(jm===12&&jd===30&&jMonthLen(jy,12)<30)jd=29;
+  return{jy,jm,jd};
+}
+T('retirement-leave','بازنشستگی و مرخصی','Retirement & Leave Balance','محاسبهٔ تاریخ بازنشستگی (۳۰ سال سابقه یا ۶۰ سال سن) و ماندهٔ مرخصی استحقاقی بر پایهٔ تاریخ استخدام','fin','calendar-days',['بازنشستگی','مرخصی','مرخصی استحقاقی','سابقه کار','سنوات','retirement','leave'],formTool({live:true,
+  fields:[
+    {k:'hire',label:'تاریخ استخدام (شمسی)',v:'',ph:'۱۳۹۵/۰۱/۰۱',hint:'سال/ماه/روز'},
+    {k:'birth',label:'تاریخ تولد (شمسی — اختیاری)',v:'',ph:'۱۳۶۵/۰۵/۱۰',hint:'برای بررسی شرط ۶۰ سال سن'},
+    {k:'annualLeave',label:'سهمیهٔ مرخصی استحقاقی سالانه',v:'26',num:true,unit:'روز کاری',hint:'طبق قانون کار: ۲۶ روز کاری در سال (۳۰ روز با جمعه‌ها)'},
+    {k:'usedLeave',label:'مرخصی استفاده‌شده تا امروز',v:'0',num:true,unit:'روز کاری'}
+  ],
+  compute(v){
+    const hire=parseJ(v.hire||'');
+    if(!hire)return null;
+    const td=todayJ();
+    const hd=j2d(hire.jy,hire.jm,hire.jd),tday=j2d(td.jy,td.jm,td.jd);
+    if(hd>tday)throw new Error('تاریخ استخدام نمی‌تواند در آینده باشد.');
+    const svc=jdiff(hire.jy,hire.jm,hire.jd,td.jy,td.jm,td.jd);
+    const r30=addJalaliYears(hire,30),r30d=j2d(r30.jy,r30.jm,r30.jd)-tday;
+    let birth=null,r60=null,r60d=null,ageNow=null;
+    if(v.birth&&String(v.birth).trim()){
+      birth=parseJ(v.birth);
+      if(!birth)throw new Error('تاریخ تولد معتبر نیست (مثال: ۱۳۶۵/۰۵/۱۰).');
+      if(j2d(birth.jy,birth.jm,birth.jd)>tday)throw new Error('تاریخ تولد نمی‌تواند در آینده باشد.');
+      ageNow=jdiff(birth.jy,birth.jm,birth.jd,td.jy,td.jm,td.jd);
+      r60=addJalaliYears(birth,60);r60d=j2d(r60.jy,r60.jm,r60.jd)-tday;
+    }
+    let earliest=r30,earliestLabel='۳۰ سال سابقه';
+    if(r60&&j2d(r60.jy,r60.jm,r60.jd)<j2d(r30.jy,r30.jm,r30.jd)){earliest=r60;earliestLabel='۶۰ سال سن'}
+    const earliestD=j2d(earliest.jy,earliest.jm,earliest.jd)-tday;
+    const annual=v.annualLeave===null?26:Math.max(0,v.annualLeave);
+    const used=v.usedLeave===null?0:Math.max(0,v.usedLeave);
+    const lb=calcLeaveBalance(annual,tday-hd+1,used);
+    const daysTxt=d=>d>0?`${faD(d)} روز دیگر`:(d===0?'همین امروز':`${faD(-d)} روز گذشته`);
+    const rows=[['سابقهٔ فعلی',`${faD(svc.y)} سال و ${faD(svc.m)} ماه و ${faD(svc.d)} روز`],['تاریخ رسیدن به ۳۰ سال سابقه',`${fmtJ(r30)} (${daysTxt(r30d)})`]];
+    if(birth){
+      rows.push(['تاریخ تولد',`${fmtJ(birth)} (سن فعلی: ${faD(ageNow.y)} سال)`]);
+      rows.push(['تاریخ ۶۰ سالگی',`${fmtJ(r60)} (${daysTxt(r60d)})`]);
+    }
+    rows.push(['زودترین زمان بازنشستگی',`${fmtJ(earliest)} — شرط ${earliestLabel} (${daysTxt(earliestD)})`]);
+    rows.push(['مرخصی انباشته تا امروز',`${fmt(lb.accrued,1)} روز کاری`],['مرخصی استفاده‌شده',`${fmt(used,1)} روز کاری`],['ماندهٔ مرخصی استحقاقی',`${fmt(lb.remaining,1)} روز کاری`]);
+    return{
+      html:`بازنشستگی با ۳۰ سال سابقه: ${fmtJ(r30)}`,
+      copy:`از ${fmtJ(hire)} — بازنشستگی ۳۰ سال سابقه: ${fmtJ(r30)}${r60?' / ۶۰ سالگی: '+fmtJ(r60):''} — مانده مرخصی: ${faD(Math.round(lb.remaining))} روز`,
+      sub:`${daysTxt(r30d)} تا ۳۰ سال سابقه — ماندهٔ مرخصی: ${fmt(lb.remaining,1)} روز کاری${lb.remaining<0?' (بیش از سهمیه استفاده شده)':''}`,
+      table:[['عنوان','مقدار'],...rows],
+      hist:`بازنشستگی از ${v.hire}: ${fmtJ(r30)} — مرخصی ${Math.round(lb.remaining)} روز`
+    };
+  }
+}),{g:'تاریخ استخدام (و در صورت داشتن، تاریخ تولد) را شمسی وارد کنید؛ سابقهٔ فعلی، تاریخ رسیدن به ۳۰ سال سابقه، تاریخ ۶۰ سالگی و زودترین زمان بازنشستگی محاسبه می‌شود. ماندهٔ مرخصی از ابتدای استخدام با سهمیهٔ سالانه (پیش‌فرض ۲۶ روز کاری) منهای مرخصی استفاده‌شده به‌دست می‌آید. شرایط بازنشستگی برای بانوان، مشاغل سخت و زیان‌آور و قوانین خاص متفاوت است؛ این ابزار راهنمای تقریبی است و برای تصمیم اداری باید با واحد منابع انسانی و قوانین جاری تطبیق شود.',x:'استخدام ۱۳۹۵/۰۱/۰۱ و تولد ۱۳۶۵/۰۵/۱۰ ← تاریخ‌های بازنشستگی و ماندهٔ مرخصی'});
