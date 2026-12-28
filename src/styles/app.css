@@ -574,3 +574,22 @@ footer{border-top:1px solid var(--line);margin-top:40px;background:var(--card)}
   footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 }
 @media print{#mnav{display:none!important}}
+
+/* ==================== اوقات شرعی و قبله ==================== */
+.pt-count{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px}
+.pt-count span{font-size:13px;font-weight:700;color:var(--muted)}
+.pt-count b{font-size:26px;font-weight:800;color:var(--acc);letter-spacing:.5px}
+.pt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin-top:8px}
+.pt-card{border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;text-align:center;background:var(--card)}
+.pt-card small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.pt-card b{display:block;font-size:17px;font-weight:800}
+.pt-card.pt-next{border-color:var(--acc);background:var(--acc-soft)}
+.pt-card.pt-next b{color:var(--acc)}
+.pt-h{font-size:14px;font-weight:800;margin:18px 0 8px}
+.pt-qibla{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.pt-qibla svg{flex-shrink:0}
+.pt-qdeg{font-size:17px;font-weight:800}
+.pt-qdeg b{color:var(--acc)}
+.pt-qdir{font-size:13.5px;color:var(--muted);font-weight:600;margin-top:2px}
+#view table.tbl tr.pt-next td{color:var(--acc);font-weight:700;background:var(--acc-soft)}
+@media(max-width:480px){.pt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pt-qibla{justify-content:center;text-align:center}.pt-qibla>div{width:100%}}

@@ -12,6 +12,7 @@ const read = (p) => readFileSync(join(root, p), 'utf8');
 const ctx = { console };
 vm.createContext(ctx);
 vm.runInContext(read('src/js/06-fiscal.js'), ctx);
+vm.runInContext(read('src/js/06-astro.js'), ctx);
 const {
   calcSalaryTax, calcSeveranceEidi, calcInstallment, calcInvoiceTotals
 } = ctx;
@@ -128,6 +129,22 @@ console.log('واحدهای سنتی و تومان/ریال');
   let threw = false;
   try { convertTraditional(1, 'man', 'toman'); } catch (e) { threw = true; }
   ok('تبدیل وزن به پول خطا می‌دهد', threw);
+}
+
+console.log('اوقات شرعی و قبله');
+{
+  const { prayerTimes, qiblaBearing } = ctx;
+  const t = prayerTimes(2026, 12, 21, 35.6892, 51.389);
+  ok('تهران ۳۰ آذر: فجر ≈ ۰۵:۴۰', near(t.fajr, 5 + 40 / 60, 0.04));
+  ok('تهران ۳۰ آذر: طلوع ≈ ۰۷:۱۰', near(t.sunrise, 7 + 10 / 60, 0.03));
+  ok('تهران ۳۰ آذر: ظهر ≈ ۱۲:۰۲', near(t.dhuhr, 12 + 2 / 60, 0.02));
+  ok('تهران ۳۰ آذر: عصر ≈ ۱۴:۳۷', near(t.asr, 14 + 37 / 60, 0.03));
+  ok('تهران ۳۰ آذر: مغرب ≈ ۱۷:۱۵', near(t.maghrib, 17 + 15 / 60, 0.03));
+  ok('تهران ۳۰ آذر: عشا ≈ ۱۸:۰۵', near(t.isha, 18 + 5 / 60, 0.03));
+  ok('تهران ۳۰ آذر: نیمه‌شب شرعی ≈ ۲۳:۱۸', near(t.midnight, 23 + 18 / 60, 0.05));
+  ok('قبلهٔ تهران ≈ ۲۱۸ درجه', near(qiblaBearing(35.6892, 51.389), 218.4, 0.6));
+  ok('قبلهٔ مشهد ≈ ۲۳۴٫۷ درجه', near(qiblaBearing(36.2605, 59.6168), 234.7, 0.6));
+  ok('فهرست شهرها حداقل ۳۰ شهر دارد', vm.runInContext('PRAYER_CITIES.length >= 30', ctx));
 }
 
 console.log('جدول ارقام سالانه');

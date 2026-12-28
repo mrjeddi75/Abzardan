@@ -144,3 +144,109 @@ T('working-days','روزهای کاری بین دو تاریخ','Working Days Ca
     };
   }
 }),{g:'دو تاریخ شمسی را وارد کنید؛ جمعه‌ها و تعطیلات رسمی ایران (تعطیلات ثابت مثل نوروز و ۲۲ بهمن و تعطیلات قمری برای سال‌های ثبت‌شده مثل ۱۴۰۵) از شمارش کنار گذاشته می‌شوند. هر دو تاریخ ابتدا و انتها در شمارش هستند؛ اگر روزی جمعه و تعطیل رسمی باشد فقط یک بار (در ستون جمعه‌ها) شمرده می‌شود. برای سال‌هایی که تقویم قمری‌شان در سایت ثبت نشده، فقط تعطیلات ثابت لحاظ می‌شود.',x:'از ۱۴۰۵/۰۱/۰۱ تا ۱۴۰۵/۰۱/۱۳ ← با احتساب تعطیلات نوروز و جمعه‌ها'});
+
+T('prayer-times','اوقات شرعی و قبله','Prayer Times & Qibla','اوقات شرعی شهرهای ایران با محاسبهٔ نجومی در مرورگر، جهت قبله و شمارش معکوس تا اذان بعدی','time','sun',['اوقات شرعی','اذان','قبله','نماز','prayer times','qibla','مواقیت'],function(root,t){
+  const cityOpts=PRAYER_CITIES.map((c,i)=>`<option value="${i}"${c.name==='تهران'?' selected':''}>${esc(c.name)}</option>`).join('');
+  root.innerHTML=`<div class="fade"><div class="panel">
+    <div class="fgrid">
+      <div class="field full"><label for="ptCity">شهر</label><div class="iwrap"><select id="ptCity">${cityOpts}</select></div></div>
+    </div>
+    <p class="fhint" data-ptdate style="margin-top:10px"></p>
+    <div class="res ok" data-ptres>
+      <div class="pt-count"><span data-ptnext>—</span><b data-ptcd>—</b></div>
+      <div class="pt-grid" data-ptgrid></div>
+      <h3 class="pt-h">جهت قبله</h3>
+      <div class="pt-qibla">
+        <svg viewBox="0 0 100 100" width="124" height="124" aria-hidden="true">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="2"/>
+          <text x="50" y="14" text-anchor="middle" font-size="9" fill="var(--muted)">شمال</text>
+          <g data-qarrow>
+            <line x1="50" y1="52" x2="50" y2="20" stroke="var(--acc)" stroke-width="4" stroke-linecap="round"/>
+            <polygon points="50,12 43,26 57,26" fill="var(--acc)"/>
+          </g>
+          <circle cx="50" cy="52" r="3.5" fill="var(--acc)"/>
+        </svg>
+        <div>
+          <div class="pt-qdeg"><b data-qdeg>—</b> درجه از شمال</div>
+          <div class="pt-qdir" data-qdir>—</div>
+          <p class="fhint">از جهت شمال، در جهت عقربه‌های ساعت به اندازهٔ زاویهٔ بالا بچرخید.</p>
+        </div>
+      </div>
+      <table class="tbl" data-pttbl><thead><tr><th>رویداد</th><th>ساعت (به وقت تهران)</th></tr></thead><tbody></tbody></table>
+    </div>
+    <p class="fhint" style="margin-top:10px">روش محاسبه: مؤسسهٔ ژئوفیزیک دانشگاه تهران (فجر ۱۷٫۷°، مغرب ۴٫۵°، عشا ۱۴°، عصر با ضریب ۱) و بدون استفاده از اینترنت. این اوقات نجومی ممکن است چند دقیقه با تقویم رسمی شهر شما تفاوت داشته باشد.</p>
+  </div></div>`;
+  const citySel=$('#ptCity',root),dateEl=$('[data-ptdate]',root),nextEl=$('[data-ptnext]',root),cdEl=$('[data-ptcd]',root),gridEl=$('[data-ptgrid]',root),tblBody=$('[data-pttbl] tbody',root),qArrow=$('[data-qarrow]',root),qDeg=$('[data-qdeg]',root),qDir=$('[data-qdir]',root);
+  const fmtH=h=>{const tm=Math.round(h*60);return faD(pad2(Math.floor(tm/60)%24))+':'+faD(pad2(tm%60))};
+  const DIRS=[['شمال','جنوب'],['شمال‌شرق','جنوب‌غرب'],['شرق','غرب'],['جنوب‌شرق','شمال‌غرب'],['جنوب','شمال'],['جنوب‌غرب','شمال‌شرق'],['غرب','شرق'],['شمال‌غرب','جنوب‌شرق']];
+  const dirName=q=>{const i=Math.round(((q%360)+360)%360/45)%8;return DIRS[i][0]};
+  function tehranNow(){
+    try{
+      const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(new Date());
+      const o={};parts.forEach(p=>{o[p.type]=p.value});
+      const h=(+o.hour)%24;
+      return{gy:+o.year,gm:+o.month,gd:+o.day,sec:h*3600+(+o.minute)*60+(+o.second)};
+    }catch(e){
+      const d=new Date();
+      return{gy:d.getFullYear(),gm:d.getMonth()+1,gd:d.getDate(),sec:d.getHours()*3600+d.getMinutes()*60+d.getSeconds()};
+    }
+  }
+  function nextDate(gy,gm,gd){
+    const d=new Date(Date.UTC(gy,gm-1,gd+1,12));
+    return{gy:d.getUTCFullYear(),gm:d.getUTCMonth()+1,gd:d.getUTCDate()};
+  }
+  const EVENTS=[['fajr','اذان صبح'],['sunrise','طلوع آفتاب'],['dhuhr','اذان ظهر'],['asr','اذان عصر'],['sunset','غروب آفتاب'],['maghrib','اذان مغرب'],['isha','اذان عشا'],['midnight','نیمه‌شب شرعی']];
+  const ADHAN=[['fajr','اذان صبح'],['dhuhr','اذان ظهر'],['asr','اذان عصر'],['maghrib','اذان مغرب'],['isha','اذان عشا']];
+  let lastKey='';
+  function renderAll(force){
+    const now=tehranNow();
+    const key=now.gy+'-'+now.gm+'-'+now.gd+'-'+now.sec;
+    const city=PRAYER_CITIES[+citySel.value]||PRAYER_CITIES[0];
+    if(force||!lastKey||lastKey.split('-').slice(0,3).join('-')!==key.split('-').slice(0,3).join('-')){
+      const tm=prayerTimes(now.gy,now.gm,now.gd,city.lat,city.lng);
+      const nd=nextDate(now.gy,now.gm,now.gd);
+      const tmN=prayerTimes(nd.gy,nd.gm,nd.gd,city.lat,city.lng);
+      const j=toJ(now.gy,now.gm,now.gd);
+      dateEl.textContent=`${city.name} — ${weekdayFaOf(j.jy,j.jm,j.jd)} ${faD(j.jd)} ${JMONTHS[j.jm-1]} ${faD(j.jy)} (${faD(now.gy+'/'+pad2(now.gm)+'/'+pad2(now.gd))})`;
+      const q=qiblaBearing(city.lat,city.lng);
+      qDeg.textContent=faD(Math.round(q))+'°';
+      qDir.textContent='جهت قبله: '+dirName(q);
+      qArrow.setAttribute('transform',`rotate(${q.toFixed(1)} 50 52)`);
+      // find next adhan
+      const nowSec=now.sec;
+      let next=ADHAN.find(a=>tm[a[0]]*3600>nowSec),diffSec,nextKey,nextLabel;
+      if(next){nextKey=next[0];nextLabel=next[1];diffSec=Math.round(next[2]*3600-nowSec)}
+      else{nextKey='fajr';nextLabel='اذان صبح فردا';diffSec=Math.round((24*3600-nowSec)+tmN.fajr*3600)}
+      renderDynamic(nextKey,nextLabel,diffSec,tm);
+      lastKey=key;
+      root._pt={tm,tmN,city,now,nextKey,nextLabel};
+      renderStatic(tm,nextKey);
+    }else{
+      const p=root._pt;
+      if(!p)return;
+      const nowSec=now.sec;let diffSec,label=root._pt.nextLabel,nextKey=root._pt.nextKey;
+      const list=ADHAN.map(a=>[a[0],a[1],p.tm[a[0]]]);
+      const hit=list.find(a=>a[2]*3600>nowSec);
+      if(!hit&&nowSec>=p.tm.isha*3600){nextKey='fajr';label='اذان صبح فردا';diffSec=Math.round((24*3600-nowSec)+p.tmN.fajr*3600)}
+      else if(hit){nextKey=hit[0];label=hit[1];diffSec=Math.round(hit[2]*3600-nowSec)}
+      else{const f=list.find(a=>a[2]*3600>nowSec);if(f){nextKey=f[0];label=f[1];diffSec=Math.round(f[2]*3600-nowSec)}else diffSec=0}
+      renderDynamic(nextKey,label,diffSec,p.tm);
+      if(nextKey!==p.nextKey){p.nextKey=nextKey;p.nextLabel=label;renderStatic(p.tm,nextKey)}
+    }
+  }
+  function renderDynamic(nextKey,label,diffSec,tm){
+    nextEl.textContent=label?('تا '+label):'اذان بعدی';
+    const s=Math.max(0,diffSec);
+    cdEl.textContent=`${faD(pad2(Math.floor(s/3600)))}:${faD(pad2(Math.floor(s%3600/60)))}:${faD(pad2(s%60))}`;
+  }
+  function renderStatic(tm,nextKey){
+    gridEl.innerHTML=ADHAN.map(a=>`<div class="pt-card ${a[0]===nextKey?'pt-next':''}"><small>${a[1]}</small><b>${fmtH(tm[a[0]])}</b></div>`).join('');
+    tblBody.innerHTML=EVENTS.map(e=>`<tr class="${e[0]===nextKey?'pt-next':''}"><td>${e[1]}</td><td class="host" style="text-align:start">${fmtH(tm[e[0]])}</td></tr>`).join('');
+  }
+  citySel.addEventListener('change',()=>renderAll(true));
+  renderAll(true);
+  const timer=setInterval(()=>{
+    if(!document.body.contains(root)){clearInterval(timer);return}
+    renderAll(false);
+  },1000);
+},{g:'شهر خود را انتخاب کنید؛ اذان صبح، طلوع، ظهر، عصر، غروب، مغرب، عشا و نیمه‌شب شرعی، زاویهٔ قبله و شمارش معکوس زنده تا اذان بعدی نمایش داده می‌شود. همهٔ محاسبات با روش نجومی مؤسسهٔ ژئوفیزیک دانشگاه تهران (فجر ۱۷٫۷ درجه، مغرب ۴٫۵ درجه، عشا ۱۴ درجه) در مرورگر شما و بدون تماس با هیچ سروری انجام می‌شود.',x:'تهران ۳۰ آذر ۱۴۰۵ ← اذان صبح ۰۵:۴۰، ظهر ۱۲:۰۲، مغرب ۱۷:۱۵ و قبله ۲۱۸ درجه'});
